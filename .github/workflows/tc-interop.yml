@@ -34,6 +34,10 @@ jobs:
             timeout: 350
             single: --bidirectional-1920s
             multiple: --multi-bidirectional-burst-160s
+          - name: late-query-recovery
+            timeout: 42
+            single: --late-query-recovery
+            multiple: ''
     steps:
       - uses: actions/checkout@v5
       - name: Install the pinned toolchain and independent responder
@@ -58,6 +62,7 @@ jobs:
         run: |
           sudo --preserve-env=HOME,PATH "$HOME/.moon/bin/moon" run scripts/tc-link.mbtx -- .venv/bin/python "$(git rev-parse HEAD)" "$SINGLE_MODE"
       - name: Measure twelve-Browser bidirectional loss
+        if: matrix.multiple != ''
         shell: bash
         env:
           MULTI_MODE: ${{ matrix.multiple }}
@@ -73,6 +78,7 @@ jobs:
             .tools/tc-multi-bidirectional-retry-link.json
             .tools/tc-bidirectional-1920s.json
             .tools/tc-multi-bidirectional-burst-160s.json
+            .tools/tc-late-query-recovery.json
             .tools/tc-*.log
           include-hidden-files: true
   tc-interop:
