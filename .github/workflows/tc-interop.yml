@@ -97,20 +97,14 @@ jobs:
           moon update
           moon build tests/tc_interop --target native
           dev=$(ip -j -4 route get 224.0.0.251 | python3 -c 'import json,sys; print(json.load(sys.stdin)[0]["dev"])')
-          sudo ip addr add 192.0.2.242/32 dev "$dev"
-          trap 'for alias in 192.0.2.253 192.0.2.252 192.0.2.251 192.0.2.250 192.0.2.249 192.0.2.248 192.0.2.247 192.0.2.246 192.0.2.245 192.0.2.244 192.0.2.243 192.0.2.242; do sudo ip addr del "$alias/32" dev "$dev" 2>/dev/null || true; done' EXIT
-          sudo ip addr add 192.0.2.243/32 dev "$dev"
-          sudo ip addr add 192.0.2.244/32 dev "$dev"
-          sudo ip addr add 192.0.2.245/32 dev "$dev"
-          sudo ip addr add 192.0.2.246/32 dev "$dev"
-          sudo ip addr add 192.0.2.247/32 dev "$dev"
-          sudo ip addr add 192.0.2.248/32 dev "$dev"
-          sudo ip addr add 192.0.2.249/32 dev "$dev"
-          sudo ip addr add 192.0.2.250/32 dev "$dev"
-          sudo ip addr add 192.0.2.251/32 dev "$dev"
-          sudo ip addr add 192.0.2.252/32 dev "$dev"
-          sudo ip addr add 192.0.2.253/32 dev "$dev"
-          moon run scripts/tc-interop.mbtx -- .venv/bin/python 192.0.2.242 192.0.2.243 192.0.2.244 192.0.2.245 192.0.2.246 192.0.2.247 192.0.2.248 192.0.2.249 192.0.2.250 192.0.2.251 192.0.2.252 192.0.2.253
+          aliases=()
+          trap 'for alias in "${aliases[@]}"; do sudo ip addr del "$alias/32" dev "$dev" 2>/dev/null || true; done' EXIT
+          for octet in {239..253}; do
+            alias="192.0.2.$octet"
+            sudo ip addr add "$alias/32" dev "$dev"
+            aliases+=("$alias")
+          done
+          moon run scripts/tc-interop.mbtx -- .venv/bin/python "${aliases[@]}"
       - name: Verify Browser retry under random query loss
         shell: bash
         run: |
@@ -124,7 +118,7 @@ jobs:
         run: sudo --preserve-env=HOME,PATH "$HOME/.moon/bin/moon" run scripts/tc-link.mbtx -- .venv/bin/python "$(git rev-parse HEAD)" --advanced-response
       - name: Verify loss and reordering across an isolated virtual link
         shell: bash
-        run: sudo --preserve-env=HOME,PATH "$HOME/.moon/bin/moon" run scripts/tc-link.mbtx -- .venv/bin/python "$(git rev-parse HEAD)" --twelve
+        run: sudo --preserve-env=HOME,PATH "$HOME/.moon/bin/moon" run scripts/tc-link.mbtx -- .venv/bin/python "$(git rev-parse HEAD)" --sixteen
       - name: Verify response loss, restored delivery and delay
         shell: bash
         run: sudo --preserve-env=HOME,PATH "$HOME/.moon/bin/moon" run scripts/tc-link.mbtx -- .venv/bin/python "$(git rev-parse HEAD)" --response

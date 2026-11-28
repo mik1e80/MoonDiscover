@@ -569,11 +569,12 @@ async fn main {
     Some("--nine") => 18
     Some("--ten") => 19
     Some("--eleven") => 20
+    Some("--sixteen") => 25
     Some("--twelve") | Some("--multi-response") | Some("--advanced-response") | Some("--multi-query-retry") | Some("--multi-bidirectional-retry") | Some("--multi-bidirectional-burst") | Some("--multi-bidirectional-burst-5s") | Some("--multi-bidirectional-burst-10s") | Some("--multi-bidirectional-burst-20s") | Some("--multi-bidirectional-burst-40s") | Some("--multi-bidirectional-burst-80s") | Some("--multi-bidirectional-burst-160s") => 21
     _ => 0
   }
   guard args.length() >= 3 && args.length() <= 4 && last_octet >= 10 else {
-    fail("usage: tc-link.mbtx <zeroconf-python> <source-commit> [--response|--multi-response|--advanced-response|--retry|--random-response|--random-query|--query-retry|--multi-query-retry|--bidirectional-retry|--multi-bidirectional-retry|--bidirectional-30s|--bidirectional-60s|--bidirectional-120s|--bidirectional-240s|--bidirectional-480s|--bidirectional-960s|--bidirectional-1920s|--multi-bidirectional-burst|--multi-bidirectional-burst-5s|--multi-bidirectional-burst-10s|--multi-bidirectional-burst-20s|--multi-bidirectional-burst-40s|--multi-bidirectional-burst-80s|--multi-bidirectional-burst-160s|--five|--six|--seven|--eight|--nine|--ten|--eleven|--twelve]")
+    fail("usage: tc-link.mbtx <zeroconf-python> <source-commit> [--response|--multi-response|--advanced-response|--retry|--random-response|--random-query|--query-retry|--multi-query-retry|--bidirectional-retry|--multi-bidirectional-retry|--bidirectional-30s|--bidirectional-60s|--bidirectional-120s|--bidirectional-240s|--bidirectional-480s|--bidirectional-960s|--bidirectional-1920s|--multi-bidirectional-burst|--multi-bidirectional-burst-5s|--multi-bidirectional-burst-10s|--multi-bidirectional-burst-20s|--multi-bidirectional-burst-40s|--multi-bidirectional-burst-80s|--multi-bidirectional-burst-160s|--five|--six|--seven|--eight|--nine|--ten|--eleven|--twelve|--sixteen]")
   }
   let additional : Array[String] = []
   for i in 11..=last_octet { additional.push("192.0.2.\{i}") }
@@ -710,6 +711,7 @@ async fn main {
       if additional.is_empty() { "one Browser with isolated veth random query loss" }
       else { "twelve Browsers with isolated veth random query loss" }
     } else if random_query { "isolated veth random query loss" } else if advanced { "twelve Browsers with random response loss and isolated response reorder" } else if multi_response { "twelve queriers with isolated veth response faults" } else if retry { "Browser automatic retry across isolated veth" } else if random { "isolated veth random response loss" } else if response { "isolated veth response loss, restore and delay" } else { match additional.length() {
+      15 => "sixteen queriers with isolated veth TC loss and reordering"
       11 => "twelve queriers with isolated veth TC loss and reordering"
       10 => "eleven queriers with isolated veth TC loss and reordering"
       9 => "ten queriers with isolated veth TC loss and reordering"

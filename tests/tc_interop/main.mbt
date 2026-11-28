@@ -154,7 +154,7 @@ async fn main {
     return
   }
   if args.get(1) is Some("--link-send" | "--link-baseline") &&
-    (args.length() == 4 || (args.length() >= 8 && args.length() <= 15)) {
+    (args.length() == 4 || (args.length() >= 8 && args.length() <= 19)) {
     link_send(
       args[2],
       args[3],
@@ -164,7 +164,7 @@ async fn main {
     return
   }
   if args.get(1) == Some("--link-receive") &&
-    (args.length() == 5 || (args.length() >= 9 && args.length() <= 16)) {
+    (args.length() == 5 || (args.length() >= 9 && args.length() <= 20)) {
     link_receive(args[2], args[3], args[4], args[5:].to_owned())
     return
   }
@@ -172,13 +172,13 @@ async fn main {
     link_receive(args[2], args[3], args[4], [], plain=true)
     return
   }
-  if args.length() >= 4 && args.length() <= 14 {
+  if args.length() >= 4 && args.length() <= 17 {
     extended_probe(args[1:].to_owned())
     return
   }
   guard args.length() == 3 else {
     fail(
-      "usage: tc_interop <IPv4> <second-source-IPv4> [up to eleven more source IPv4 addresses]",
+      "usage: tc_interop <IPv4> <second-source-IPv4> [up to fourteen more source IPv4 addresses]",
     )
   }
   let addr = @socket.Addr::parse(args[1] + ":0")

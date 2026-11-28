@@ -87,6 +87,9 @@ async fn extended_probe(sources : Array[String]) -> Unit {
   }
   let (_, finish) = tc_burst(service, [answer(1)])
   let competition = match ips.length() {
+    16 => "sixteen_queriers"
+    15 => "fifteen_queriers"
+    14 => "fourteen_queriers"
     13 => "thirteen_queriers"
     12 => "twelve_queriers"
     11 => "eleven_queriers"
