@@ -63,7 +63,7 @@ async fn report_followup(
   } else if mode == "recover" {
     ready(stem + "-rx.expired", rx_probe, stem + "-rx.log", attempts=7000)
     let stats = query_stats(rx)
-    let _ = command("ip", in_ns(rx, "tc", ["filter", "del", "dev", "mdadrx", "egress", "protocol", "ip"]))
+    let _ = command("ip", in_ns(rx, "tc", ["qdisc", "del", "dev", "mdadrx", "clsact"]))
     stats
   } else {
     Json::array([])

@@ -113,6 +113,7 @@ async fn avahi_followup_rx(
   let _ = browser.browse(@model.DnsName::parse("_mdavdirect._tcp.local."))
   let observed : Map[String, Json] = Map([])
   let mut goodbye_at = -1L
+  let mut goodbye_packets = 0
   let mut delayed_at = -1L
   let mut last_srv = -1L
   let mut before_refresh = -1L
@@ -127,10 +128,12 @@ async fn avahi_followup_rx(
       let now = @native.monotonic_ms()
       let records = avahi_direct_records(packet, peer, monitor.interface_index)
       if mode == "rescue" {
-        if goodbye_at < 0L &&
-          avahi_direct_ptr(records, avahi_followup_target, true) {
+        if avahi_direct_ptr(records, avahi_followup_target, true) {
+          goodbye_packets += 1
           goodbye_at = now
-          observed["goodbye"] = avahi_packet_observation(packet, now)
+          if goodbye_packets == 1 {
+            observed["goodbye"] = avahi_packet_observation(packet, now)
+          }
         } else if avahi_direct_ptr(records, avahi_followup_target, false) {
           if goodbye_at >= 0L && delayed_at < 0L {
             delayed_at = now
@@ -176,6 +179,7 @@ async fn avahi_followup_rx(
         }
         return {
           "observed": Json::object(observed),
+          "goodbye_packets": goodbye_packets,
           "positive_after_goodbye_ms": (delayed_at - goodbye_at).to_double(),
           "continuously_complete_through_ms": (now - goodbye_at).to_double(),
         }
