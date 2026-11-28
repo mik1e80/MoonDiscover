@@ -44,8 +44,8 @@ async fn stop_delay(tx : String) -> Unit {
     "1:", "protocol", "ip", "prio", "1"]))
 }
 
-async fn query_stats(rx : String) -> Json {
-  @json.parse(command("ip", in_ns(rx, "tc", ["-j", "-s", "filter", "show", "dev", "mdadrx", "egress"])))
+async fn query_stats(rx : String, device? : String = "mdadrx") -> Json {
+  @json.parse(command("ip", in_ns(rx, "tc", ["-j", "-s", "filter", "show", "dev", device, "egress"])))
 }
 
 async fn report_followup(
@@ -60,6 +60,8 @@ async fn report_followup(
     stop_delay(tx)
     target.cancel()
     query_stats(rx)
+  } else if mode == "ptr-reorder" {
+    query_stats(rx, device="mdadbr")
   } else if mode == "ptr-only" {
     query_stats(rx)
   } else if mode == "recover" {
@@ -73,8 +75,13 @@ async fn report_followup(
   guard tx_probe.wait() == 0 else { fail(@fs.read_file(stem + "-tx.log").text()) }
   guard rx_probe.wait() == 0 else { fail(@fs.read_file(stem + "-rx.log").text()) }
   let sent = @fs.read_file(stem + "-tx.json").json()
+  let sent = if mode == "ptr-reorder" {
+    guard sent is Object(fields) else { fail("missing transmitter observations") }
+    fields["delayed"] = @fs.read_file(stem + "-aux.json").json()
+    Json::object(fields)
+  } else { sent }
   let received = @fs.read_file(stem + "-rx.json").json()
-  if mode == "rescue" || mode == "ptr-only" || mode == "late-full" {
+  if mode == "rescue" || mode == "ptr-only" || mode == "ptr-reorder" || mode == "late-full" {
     guard sent is { "initial": { "udp_hex": ti, .. },
       "delayed": { "at_ms": Number(tp, ..), "udp_hex": sp, .. },
       "goodbye": { "at_ms": Number(tg, ..), "udp_hex": sg, .. }, .. } &&
@@ -82,6 +89,7 @@ async fn report_followup(
         "delayed": { "at_ms": Number(rp, ..), "udp_hex": dp, .. },
         "goodbye": { "at_ms": Number(rg, ..), "udp_hex": dg, .. }, .. }, .. } &&
       (if mode == "ptr-only" { tg < tp && rp - tp >= 250.0 } else { tp < tg }) &&
+      (mode != "ptr-reorder" || rp - tp >= 400.0) &&
       rg < rp && ti == ri && sp == dp && sg == dg else {
       fail("same-instance PTR/goodbye order or original bytes did not match")
     }
@@ -103,17 +111,32 @@ async fn report_followup(
 
 async fn direct_trial(binary : String, run_dir : String, mode : String) -> Json {
   let followup = mode != "expiry" && mode != "goodbye"
+  let dual = mode == "ptr-reorder"
   let tx = "mdavdirect-tx"
   let rx = "mdavdirect-rx"
   let tx_ip = "198.51.100.20"
   let rx_ip = "198.51.100.21"
+  let aux_ip = "198.51.100.22"
+  let rx_device = if dual { "mdadbr" } else { "mdadrx" }
   let _ = command("ip", ["netns", "add", tx])
   defer @async.protect_from_cancel(() => ignore(command("ip", ["netns", "del", tx])))
   let _ = command("ip", ["netns", "add", rx])
   defer @async.protect_from_cancel(() => ignore(command("ip", ["netns", "del", rx])))
   let _ = command("ip", ["-n", tx, "link", "add", "mdadtx", "type", "veth",
     "peer", "name", "mdadrx", "netns", rx])
-  for (ns, device, ip) in [(tx, "mdadtx", tx_ip), (rx, "mdadrx", rx_ip)] {
+  if dual {
+    let _ = command("ip", ["-n", tx, "link", "add", "mdadaux", "type", "veth",
+      "peer", "name", "mdadauRx", "netns", rx])
+    let _ = command("ip", ["-n", rx, "link", "add", rx_device, "type", "bridge", "mcast_snooping", "0"])
+    for port in ["mdadrx", "mdadauRx"] {
+      let _ = command("ip", ["-n", rx, "link", "set", port, "master", rx_device, "up"])
+    }
+    let _ = command("ip", ["-n", tx, "addr", "add", aux_ip + "/32", "dev", "mdadaux"])
+    let _ = command("ip", ["-n", tx, "link", "set", "mdadaux", "up"])
+    let _ = command("ip", in_ns(tx, "tc", ["qdisc", "add", "dev", "mdadaux",
+      "root", "netem", "delay", "450ms"]))
+  }
+  for (ns, device, ip) in [(tx, "mdadtx", tx_ip), (rx, rx_device, rx_ip)] {
     let _ = command("ip", ["-n", ns, "link", "set", "lo", "up"])
     let _ = command("ip", ["-n", ns, "addr", "add", ip + "/24", "dev", device])
     let _ = command("ip", ["-n", ns, "link", "set", device, "up"])
@@ -130,9 +153,9 @@ async fn direct_trial(binary : String, run_dir : String, mode : String) -> Json 
     "handle", "20:", "netem", "delay", delay]))
   // Keep the receive-side Browser's QM packets off the link. In the expiry
   // arm, this avoids refresh responses changing the last observed SRV time.
-  let _ = command("ip", in_ns(rx, "tc", ["qdisc", "add", "dev", "mdadrx", "clsact"]))
+  let _ = command("ip", in_ns(rx, "tc", ["qdisc", "add", "dev", rx_device, "clsact"]))
   if mode != "refresh" {
-    let _ = command("ip", in_ns(rx, "tc", ["filter", "add", "dev", "mdadrx", "egress",
+    let _ = command("ip", in_ns(rx, "tc", ["filter", "add", "dev", rx_device, "egress",
       "protocol", "ip", "flower", "ip_proto", "udp", "dst_ip", "224.0.0.251", "dst_port", "5353",
       "action", "drop"]))
   }
@@ -146,8 +169,9 @@ async fn direct_trial(binary : String, run_dir : String, mode : String) -> Json 
     defer bus.cancel()
     ready(bus_path, bus, stem + "-bus.log")
     let daemon_log = @process.redirect_to_file(stem + "-avahi.log")
+    let config = if dual { "avahi-dual.conf" } else { "avahi.conf" }
     let daemon = @process.spawn(group, "ip", in_ns(tx, "avahi-daemon", ["--no-chroot",
-      "--no-drop-root", "--no-rlimits", "--debug", "-f", run_dir + "/avahi.conf"]),
+      "--no-drop-root", "--no-rlimits", "--debug", "-f", run_dir + "/" + config]),
       extra_env=env, stdout=daemon_log, stderr=daemon_log, no_wait=true)
     defer daemon.cancel()
     ready("/run/avahi-daemon/pid", daemon, stem + "-avahi.log")
@@ -178,10 +202,29 @@ async fn direct_trial(binary : String, run_dir : String, mode : String) -> Json 
       ready(stem + "-tx.early_goodbye", tx_probe, stem + "-tx.log")
       stop_delay(tx)
     }
-    let target = @process.spawn(group, "ip", in_ns(tx, "avahi-publish-service", ["target",
-      "_mdavdirect._tcp", "18424", "stage=target"]), extra_env=env,
+    let target_args = if dual {
+      in_ns(tx, "/usr/bin/python3", ["tests/interop/avahi_ptr_fixture.py", "full", "mdadtx"])
+    } else {
+      in_ns(tx, "avahi-publish-service", ["target", "_mdavdirect._tcp", "18424", "stage=target"])
+    }
+    let target = @process.spawn(group, "ip", target_args, extra_env=env,
       stderr=@process.redirect_to_file(stem + "-target.log"), no_wait=true)
     defer target.cancel()
+    if dual {
+      ready(stem + "-rx.resolved", rx_probe, stem + "-rx.log")
+      let aux = @process.spawn(group, "ip", in_ns(tx, binary, ["avahi-ptr-source", aux_ip,
+        stem + "-aux.ready"]), stdout=@process.redirect_to_file(stem + "-aux.json"),
+        stderr=@process.redirect_to_file(stem + "-aux.log"), no_wait=true)
+      defer aux.cancel()
+      ready(stem + "-aux.ready", aux, stem + "-aux.log")
+      let ptr = @process.spawn(group, "ip", in_ns(tx, "/usr/bin/python3",
+        ["tests/interop/avahi_ptr_fixture.py", "ptr", "mdadaux"]), extra_env=env,
+        stderr=@process.redirect_to_file(stem + "-aux-publisher.log"), no_wait=true)
+      defer ptr.cancel()
+      guard aux.wait() == 0 else { fail(@fs.read_file(stem + "-aux.log").text()) }
+      target.cancel()
+      return report_followup(tx, rx, tx_ip, mode, stem, target, tx_probe, rx_probe)
+    }
     if mode == "ptr-only" {
       ready(stem + "-rx.resolved", rx_probe, stem + "-rx.log")
       // Withdraw the full publication so Avahi has no SRV/TXT to add to the new PTR.
@@ -239,9 +282,9 @@ async fn main {
   let modes = match args[1:] {
     [] => ["expiry", "goodbye"]
     ["follow-up"] => ["rescue", "refresh", "recover"]
-    ["withdrawal"] => ["ptr-only", "late-full"]
-    [("rescue" | "refresh" | "recover" | "ptr-only" | "late-full") as mode] => [mode]
-    _ => fail("usage: avahi-direct-lifecycle.mbtx [follow-up|withdrawal|rescue|refresh|recover|ptr-only|late-full]")
+    ["withdrawal"] => ["ptr-only", "late-full", "ptr-reorder"]
+    [("rescue" | "refresh" | "recover" | "ptr-only" | "ptr-reorder" | "late-full") as mode] => [mode]
+    _ => fail("usage: avahi-direct-lifecycle.mbtx [follow-up|withdrawal|rescue|refresh|recover|ptr-only|ptr-reorder|late-full]")
   }
   let isolated = command("readlink", ["/proc/self/ns/mnt"])
   let host = command("readlink", ["/proc/1/ns/mnt"])
@@ -255,6 +298,10 @@ async fn main {
   @fs.mkdir(run_dir)
   @fs.write_file(run_dir + "/avahi.conf",
     "[server]\nhost-name=mdavdirect\nallow-interfaces=mdadtx\nuse-ipv4=yes\nuse-ipv6=no\n[wide-area]\nenable-wide-area=no\n[publish]\npublish-workstation=no\n")
+  if modes.contains("ptr-reorder") {
+    @fs.write_file(run_dir + "/avahi-dual.conf",
+      "[server]\nhost-name=mdavdirect\nallow-interfaces=mdadtx,mdadaux\nuse-ipv4=yes\nuse-ipv6=no\n[wide-area]\nenable-wide-area=no\n[publish]\npublish-workstation=no\npublish-addresses=no\n")
+  }
   let binary = @fs.realpath("_build/native/debug/build/tests/protocol_live/protocol_live.exe")
   let results : Map[String, Json] = Map([])
   for mode in modes {

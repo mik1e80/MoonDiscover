@@ -51,7 +51,7 @@ async fn avahi_followup_tx(
   mode : String,
   prefix : String,
 ) -> Json {
-  if mode == "ptr-only" || mode == "late-full" {
+  if mode == "ptr-only" || mode == "ptr-reorder" || mode == "late-full" {
     return avahi_withdrawal_tx(ip, mode, prefix)
   }
   let socket = @native.MulticastSocket::open(ip)
@@ -109,7 +109,7 @@ async fn avahi_followup_rx(
   mode : String,
   prefix : String,
 ) -> Json {
-  if mode == "ptr-only" || mode == "late-full" {
+  if mode == "ptr-only" || mode == "ptr-reorder" || mode == "late-full" {
     return avahi_withdrawal_rx(ip, peer, mode, prefix)
   }
   let monitor = @native.MulticastSocket::open(ip)
