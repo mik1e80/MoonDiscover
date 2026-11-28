@@ -40,10 +40,6 @@ async fn main {
         avahi_followup_rx(ip, peer.ip(), args[3], args[4])
       }
     }
-    "avahi-ptr-source" => {
-      guard args.length() == 4 else { fail("PTR capture marker required") }
-      avahi_ptr_source(ip, args[3])
-    }
     "avahi-lifecycle-capture" => {
       guard args.length() == 4 else { fail("capture marker required") }
       avahi_lifecycle_capture(ip, args[3])

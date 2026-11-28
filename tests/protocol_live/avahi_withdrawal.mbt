@@ -19,24 +19,6 @@ fn avahi_withdrawal_record(records : Array[@wire.Record]) -> Bool {
 }
 
 ///|
-async fn avahi_ptr_source(ip : UInt32, marker : String) -> Json {
-  let monitor = @native.MulticastSocket::open(ip)
-  defer monitor.close()
-  @fs.write_file(marker, "")
-  let stop = @native.monotonic_ms() + 8000L
-  while @native.monotonic_ms() < stop {
-    if monitor.receive(timeout_ms=20) is Some(packet) &&
-      avahi_ptr_only(
-        packet.bytes,
-        avahi_direct_records(packet, ip, monitor.interface_index),
-      ) {
-      return avahi_packet_observation(packet, @native.monotonic_ms())
-    }
-  }
-  fail("independent Avahi interface did not emit a standalone PTR")
-}
-
-///|
 async fn avahi_withdrawal_tx(
   ip : UInt32,
   mode : String,
@@ -54,23 +36,32 @@ async fn avahi_withdrawal_tx(
     if avahi_direct_ptr(records, avahi_followup_target, false) {
       if !observed.contains("initial") {
         observed["initial"] = avahi_packet_observation(packet, now)
-      } else if mode != "ptr-reorder" &&
-        !observed.contains("delayed") &&
+      } else if !observed.contains("delayed") &&
         @fs.exists(prefix + ".armed") &&
-        (if mode == "ptr-only" {
+        (if mode == "ptr-only" || mode == "ptr-reorder" {
           avahi_ptr_only(packet.bytes, records)
         } else {
           avahi_positive_srv(records)
         }) {
         observed["delayed"] = avahi_packet_observation(packet, now)
         @fs.write_file(prefix + ".delayed", "")
+      } else if mode == "ptr-reorder" &&
+        observed.contains("delayed") &&
+        !observed.contains("republished") &&
+        avahi_positive_srv(records) {
+        observed["republished"] = avahi_packet_observation(packet, now)
+        @fs.write_file(prefix + ".republished", "")
       }
     } else if !observed.contains("goodbye") && avahi_withdrawal_record(records) {
-      observed["goodbye"] = avahi_packet_observation(packet, now)
-      @fs.write_file(prefix + ".goodbye", "")
+      if mode == "ptr-reorder" && !observed.contains("republished") {
+        observed["hidden_goodbye"] = avahi_packet_observation(packet, now)
+        @fs.write_file(prefix + ".hidden-goodbye", "")
+      } else {
+        observed["goodbye"] = avahi_packet_observation(packet, now)
+        @fs.write_file(prefix + ".goodbye", "")
+      }
     }
-    if (mode == "ptr-reorder" || observed.contains("delayed")) &&
-      observed.contains("goodbye") {
+    if observed.contains("delayed") && observed.contains("goodbye") {
       return Json::object(observed)
     }
   }
@@ -104,16 +95,7 @@ async fn avahi_withdrawal_rx(
   let stop = @native.monotonic_ms() + 17000L
   while @native.monotonic_ms() < stop {
     if monitor.receive(timeout_ms=10) is Some(packet) {
-      let source = if mode == "ptr-reorder" && packet.source_ipv4 == 0xc6336416U {
-        packet.source_ipv4
-      } else {
-        peer
-      }
-      let records = avahi_direct_records(
-        packet,
-        source,
-        monitor.interface_index,
-      )
+      let records = avahi_direct_records(packet, peer, monitor.interface_index)
       let now = @native.monotonic_ms()
       if avahi_direct_ptr(records, avahi_followup_target, true) {
         last_goodbye = now
@@ -126,8 +108,7 @@ async fn avahi_withdrawal_rx(
           observed["initial"] = avahi_packet_observation(packet, now)
         } else if goodbye_at >= 0L && positive_at < 0L {
           guard (if ptr_only {
-            avahi_ptr_only(packet.bytes, records) &&
-            (mode != "ptr-reorder" || source == 0xc6336416U)
+            avahi_ptr_only(packet.bytes, records)
           } else {
             avahi_positive_srv(records)
           }) else {

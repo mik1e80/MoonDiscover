@@ -30,22 +30,26 @@ async fn ready(marker : String, child : @process.Process, log : String, attempts
   fail("marker timeout: " + marker + ": " + @fs.read_file(log).text())
 }
 
-async fn delay_responses(tx : String, tx_ip : String) -> Unit {
-  let _ = command("ip", in_ns(tx, "tc", ["filter", "add", "dev", "mdadtx", "parent", "1:",
-    "protocol", "ip", "prio", "1", "u32", "match", "ip", "protocol", "17", "0xff",
+async fn delay_responses(tx : String, tx_ip : String, priority? : String = "1",
+  flow? : String = "1:3", single_answer? : Bool = false) -> Unit {
+  let filter = ["filter", "add", "dev", "mdadtx", "parent", "1:",
+    "protocol", "ip", "prio", priority, "u32", "match", "ip", "protocol", "17", "0xff",
     "match", "ip", "src", tx_ip + "/32", "match", "ip", "dst", "224.0.0.251/32",
     "match", "ip", "sport", "5353", "0xffff", "match", "ip", "dport", "5353", "0xffff",
-    "match", "u16", "0x8000", "0x8000", "at", "30", "flowid", "1:3"]))
+    "match", "u16", "0x8000", "0x8000", "at", "30"]
+  if single_answer { filter.append(["match", "u16", "1", "0xffff", "at", "34"]) }
+  filter.append(["flowid", flow])
+  let _ = command("ip", in_ns(tx, "tc", filter))
 }
 
-async fn stop_delay(tx : String) -> Unit {
+async fn stop_delay(tx : String, priority? : String = "1") -> Unit {
   // Keep packets that have already entered the delay queue.
   let _ = command("ip", in_ns(tx, "tc", ["filter", "del", "dev", "mdadtx", "parent",
-    "1:", "protocol", "ip", "prio", "1"]))
+    "1:", "protocol", "ip", "prio", priority]))
 }
 
-async fn query_stats(rx : String, device? : String = "mdadrx") -> Json {
-  @json.parse(command("ip", in_ns(rx, "tc", ["-j", "-s", "filter", "show", "dev", device, "egress"])))
+async fn query_stats(rx : String) -> Json {
+  @json.parse(command("ip", in_ns(rx, "tc", ["-j", "-s", "filter", "show", "dev", "mdadrx", "egress"])))
 }
 
 async fn avahi_tc_arm(tx : String, rx : String, tx_ip : String, rx_ip : String,
@@ -85,12 +89,12 @@ async fn avahi_tc_arm(tx : String, rx : String, tx_ip : String, rx_ip : String,
       _ => [0, 1, 2, 3]
     }
     let (packets, drops) = if arm == "drop" { (0, 1) } else { (1, 0) }
-    guard sent is { "send_order": emitted, "zeroconf": { "unknown_ptr_ms": Number(_), .. } as reply, .. } &&
+    guard sent is { "send_order": emitted, "zeroconf": reply, .. } &&
       emitted == Json([0, 1, 2, 3]) &&
       received is { "receive_order": arrived, .. } && arrived == Json(order) &&
       queues is Array(all) && all.filter(q => q is { "kind": "netem", "handle": "20:", .. }) is [queue] &&
       queue is { "packets": p, "drops": d, .. } && p == Json(packets) && d == Json(drops) else {
-      fail("Avahi TC order, netem counters, or shared missing PTR differed: " +
+      fail("Avahi TC order or netem counters differed: " +
         sent.stringify() + " " + received.stringify() + " " + queues.stringify())
     }
     Json::object({ "arm": Json(arm), "trial": Json(trial), "received_queries": received,
@@ -110,9 +114,7 @@ async fn report_followup(
     stop_delay(tx)
     target.cancel()
     query_stats(rx)
-  } else if mode == "ptr-reorder" {
-    query_stats(rx, device="mdadbr")
-  } else if mode == "ptr-only" {
+  } else if mode == "ptr-reorder" || mode == "ptr-only" {
     query_stats(rx)
   } else if mode == "recover" {
     ready(stem + "-rx.expired", rx_probe, stem + "-rx.log", attempts=7000)
@@ -126,17 +128,12 @@ async fn report_followup(
   if rx_probe.wait() != 0 {
     let error = @fs.read_file(stem + "-rx.log").text()
     if mode == "ptr-reorder" {
-      let qdisc = command("ip", in_ns(tx, "tc", ["-j", "-s", "qdisc", "show", "dev", "mdadaux"]))
-      fail(error + " Auxiliary queue: " + qdisc)
+      let qdisc = command("ip", in_ns(tx, "tc", ["-j", "-s", "qdisc", "show", "dev", "mdadtx"]))
+      fail(error + " Transmit queues: " + qdisc)
     }
     fail(error)
   }
   let sent = @fs.read_file(stem + "-tx.json").json()
-  let sent = if mode == "ptr-reorder" {
-    guard sent is Object(fields) else { fail("missing transmitter observations") }
-    fields["delayed"] = @fs.read_file(stem + "-aux.json").json()
-    Json::object(fields)
-  } else { sent }
   let received = @fs.read_file(stem + "-rx.json").json()
   if mode == "rescue" || mode == "ptr-only" || mode == "ptr-reorder" || mode == "late-full" {
     guard sent is { "initial": { "udp_hex": ti, .. },
@@ -146,7 +143,7 @@ async fn report_followup(
         "delayed": { "at_ms": Number(rp, ..), "udp_hex": dp, .. },
         "goodbye": { "at_ms": Number(rg, ..), "udp_hex": dg, .. }, .. }, .. } &&
       (if mode == "ptr-only" { tg < tp && rp - tp >= 250.0 } else { tp < tg }) &&
-      (mode != "ptr-reorder" || rp - tp >= 400.0) &&
+      (mode != "ptr-reorder" || rp - tp >= 2400.0) &&
       rg < rp && ti == ri && sp == dp && sg == dg else {
       fail("same-instance PTR/goodbye order or original bytes did not match")
     }
@@ -162,37 +159,33 @@ async fn report_followup(
         sent.stringify() + " " + received.stringify())
     }
   }
-  Json::object({ "mode": Json(mode), "transmitted": sent, "received": received,
-    "receiver_query_filter_before_release": filters, "original_bytes_matched": Json(true) })
+  let result = Map([("mode", Json(mode)), ("transmitted", sent), ("received", received),
+    ("receiver_query_filter_before_release", filters), ("original_bytes_matched", Json(true))])
+  if mode == "ptr-reorder" {
+    let queues = @json.parse(command("ip", in_ns(tx, "tc", ["-j", "-s", "qdisc", "show", "dev", "mdadtx"])))
+    guard queues is Array(all) &&
+      all.any(q => q is { "handle": "20:", "packets": 1, "drops": 0, .. }) &&
+      all.any(q => q is { "handle": "30:", "drops": Number(n, ..), .. } && n >= 2.0) else {
+      fail("unexpected PTR delay or hidden publication counts: " + queues.stringify())
+    }
+    result["transmit_queues"] = queues
+  }
+  Json::object(result)
 }
 
 async fn direct_trial(binary : String, run_dir : String, mode : String) -> Json {
   let followup = mode != "expiry" && mode != "goodbye"
-  let dual = mode == "ptr-reorder"
   let tx = "mdavdirect-tx"
   let rx = "mdavdirect-rx"
   let tx_ip = "198.51.100.20"
   let rx_ip = "198.51.100.21"
-  let aux_ip = "198.51.100.22"
-  let rx_device = if dual { "mdadbr" } else { "mdadrx" }
+  let rx_device = "mdadrx"
   let _ = command("ip", ["netns", "add", tx])
   defer @async.protect_from_cancel(() => ignore(command("ip", ["netns", "del", tx])))
   let _ = command("ip", ["netns", "add", rx])
   defer @async.protect_from_cancel(() => ignore(command("ip", ["netns", "del", rx])))
   let _ = command("ip", ["-n", tx, "link", "add", "mdadtx", "type", "veth",
     "peer", "name", "mdadrx", "netns", rx])
-  if dual {
-    let _ = command("ip", ["-n", tx, "link", "add", "mdadaux", "type", "veth",
-      "peer", "name", "mdadauRx", "netns", rx])
-    let _ = command("ip", ["-n", rx, "link", "add", rx_device, "type", "bridge", "mcast_snooping", "0"])
-    for port in ["mdadrx", "mdadauRx"] {
-      let _ = command("ip", ["-n", rx, "link", "set", port, "master", rx_device, "up"])
-    }
-    let _ = command("ip", ["-n", tx, "addr", "add", aux_ip + "/32", "dev", "mdadaux"])
-    let _ = command("ip", ["-n", tx, "link", "set", "mdadaux", "up"])
-    let _ = command("ip", in_ns(tx, "tc", ["qdisc", "add", "dev", "mdadaux",
-      "root", "netem", "delay", "450ms"]))
-  }
   for (ns, device, ip) in [(tx, "mdadtx", tx_ip), (rx, rx_device, rx_ip)] {
     let _ = command("ip", ["-n", ns, "link", "set", "lo", "up"])
     let _ = command("ip", ["-n", ns, "addr", "add", ip + "/24", "dev", device])
@@ -203,11 +196,16 @@ async fn direct_trial(binary : String, run_dir : String, mode : String) -> Json 
   let delay = match mode {
     "rescue" => "450ms"
     "ptr-only" => "300ms"
+    "ptr-reorder" => "2500ms"
     "late-full" => "1450ms"
     _ => "5000ms"
   }
   let _ = command("ip", in_ns(tx, "tc", ["qdisc", "add", "dev", "mdadtx", "parent", "1:3",
     "handle", "20:", "netem", "delay", delay]))
+  if mode == "ptr-reorder" {
+    let _ = command("ip", in_ns(tx, "tc", ["qdisc", "add", "dev", "mdadtx",
+      "parent", "1:1", "handle", "30:", "netem", "loss", "100%"]))
+  }
   // Keep the receive-side Browser's QM packets off the link. In the expiry
   // arm, this avoids refresh responses changing the last observed SRV time.
   let _ = command("ip", in_ns(rx, "tc", ["qdisc", "add", "dev", rx_device, "clsact"]))
@@ -226,9 +224,8 @@ async fn direct_trial(binary : String, run_dir : String, mode : String) -> Json 
     defer bus.cancel()
     ready(bus_path, bus, stem + "-bus.log")
     let daemon_log = @process.redirect_to_file(stem + "-avahi.log")
-    let config = if dual { "avahi-dual.conf" } else { "avahi.conf" }
     let daemon = @process.spawn(group, "ip", in_ns(tx, "avahi-daemon", ["--no-chroot",
-      "--no-drop-root", "--no-rlimits", "--debug", "-f", run_dir + "/" + config]),
+      "--no-drop-root", "--no-rlimits", "--debug", "-f", run_dir + "/avahi.conf"]),
       extra_env=env, stdout=daemon_log, stderr=daemon_log, no_wait=true)
     defer daemon.cancel()
     ready("/run/avahi-daemon/pid", daemon, stem + "-avahi.log")
@@ -241,7 +238,12 @@ async fn direct_trial(binary : String, run_dir : String, mode : String) -> Json 
       let unknown = @process.spawn(group, "ip", in_ns(tx, "avahi-publish-service",
         ["zc-unknown", "_md-tcproof._tcp", "18422"]), extra_env=env, no_wait=true)
       defer unknown.cancel()
-      @async.sleep(3000)
+      @async.sleep(4300)
+      let baseline = @json.parse(command("ip", in_ns(rx, tc_binary, ["--link-baseline", rx_ip, tx_ip])))
+      guard baseline is { "zeroconf": { "known_ptr_ms": Number(_), "unknown_ptr_ms": Number(_), .. }, .. } else {
+        fail("ordinary QM control did not receive both Avahi PTRs: " + baseline.stringify())
+      }
+      @async.sleep(1200)
       let trials : Array[Json] = []
       for trial in 1..=3 {
         for arm in ["control", "drop", "reorder"] {
@@ -250,7 +252,7 @@ async fn direct_trial(binary : String, run_dir : String, mode : String) -> Json 
           @async.sleep(900)
         }
       }
-      return Json::object({ "trials": Json::array(trials), "isolated_link": Json(true) })
+      return Json::object({ "baseline": baseline, "trials": Json::array(trials), "isolated_link": Json(true) })
     }
     let tx_args = if followup { ["avahi-followup-tx", tx_ip, mode, stem + "-tx", rx_ip] }
       else { ["avahi-direct-tx", tx_ip, mode, stem + "-tx"] }
@@ -278,38 +280,35 @@ async fn direct_trial(binary : String, run_dir : String, mode : String) -> Json 
       ready(stem + "-tx.early_goodbye", tx_probe, stem + "-tx.log")
       stop_delay(tx)
     }
-    let target_args = if dual {
-      in_ns(tx, "/usr/bin/python3", ["tests/interop/avahi_ptr_fixture.py", "full", "mdadtx"])
-    } else {
-      in_ns(tx, "avahi-publish-service", ["target", "_mdavdirect._tcp", "18424", "stage=target"])
-    }
+    let target_args = in_ns(tx, "avahi-publish-service",
+      ["target", "_mdavdirect._tcp", "18424", "stage=target"])
     let target = @process.spawn(group, "ip", target_args, extra_env=env,
       stderr=@process.redirect_to_file(stem + "-target.log"), no_wait=true)
     defer target.cancel()
-    if dual {
-      let trace = @process.spawn(group, "ip", in_ns(rx, "tcpdump",
-        ["-l", "-n", "-i", rx_device, "udp", "dst", "port", "5353"]),
-        stdout=@process.redirect_to_file(stem + "-link.log"), no_wait=true)
-      defer trace.cancel()
+    if mode == "ptr-reorder" {
       ready(stem + "-rx.resolved", rx_probe, stem + "-rx.log")
-      let aux = @process.spawn(group, "ip", in_ns(tx, binary, ["avahi-ptr-source", aux_ip,
-        stem + "-aux.ready"]), stdout=@process.redirect_to_file(stem + "-aux.json"),
-        stderr=@process.redirect_to_file(stem + "-aux.log"), no_wait=true)
-      defer aux.cancel()
-      ready(stem + "-aux.ready", aux, stem + "-aux.log")
+      // Hide the preliminary withdrawal and republish from the receiver while
+      // temporarily making only the standalone PTR eligible for the delay queue.
+      delay_responses(tx, tx_ip, priority="2", flow="1:1")
+      target.cancel()
+      ready(stem + "-tx.hidden-goodbye", tx_probe, stem + "-tx.log")
+      delay_responses(tx, tx_ip, single_answer=true)
+      @fs.write_file(stem + "-tx.armed", "")
       let ptr = @process.spawn(group, "ip", in_ns(tx, "/usr/bin/python3",
-        ["tests/interop/avahi_ptr_fixture.py", "ptr", "mdadaux"]), extra_env=env,
-        stderr=@process.redirect_to_file(stem + "-aux-publisher.log"), no_wait=true)
+        ["tests/interop/avahi_ptr_fixture.py"]), extra_env=env,
+        stderr=@process.redirect_to_file(stem + "-ptr-only.log"), no_wait=true)
       defer ptr.cancel()
-      guard aux.wait() == 0 else { fail(@fs.read_file(stem + "-aux.log").text()) }
-      // Preserve the positive already queued by netem and keep subsequent
-      // auxiliary announcements/withdrawals off the receiver's link.
-      let _ = command("ip", in_ns(tx, "tc", ["qdisc", "add", "dev", "mdadaux", "clsact"]))
-      let _ = command("ip", in_ns(tx, "tc", ["filter", "add", "dev", "mdadaux", "egress",
-        "protocol", "ip", "flower", "ip_proto", "udp", "dst_port", "5353", "action", "drop"]))
+      ready(stem + "-tx.delayed", tx_probe, stem + "-ptr-only.log")
+      stop_delay(tx)
       ptr.cancel()
       let _ = ptr.wait()
-      target.cancel()
+      let republished = @process.spawn(group, "ip", target_args, extra_env=env,
+        stderr=@process.redirect_to_file(stem + "-republish.log"), no_wait=true)
+      defer republished.cancel()
+      ready(stem + "-tx.republished", tx_probe, stem + "-republish.log")
+      @async.sleep(1150)
+      stop_delay(tx, priority="2")
+      republished.cancel()
       return report_followup(tx, rx, tx_ip, mode, stem, target, tx_probe, rx_probe)
     }
     if mode == "ptr-only" {
@@ -385,10 +384,6 @@ async fn main {
   @fs.mkdir(run_dir)
   @fs.write_file(run_dir + "/avahi.conf",
     "[server]\nhost-name=mdavdirect\nallow-interfaces=mdadtx\nuse-ipv4=yes\nuse-ipv6=no\n[wide-area]\nenable-wide-area=no\n[publish]\npublish-workstation=no\n")
-  if modes.contains("ptr-reorder") {
-    @fs.write_file(run_dir + "/avahi-dual.conf",
-      "[server]\nhost-name=mdavdirect\nallow-interfaces=mdadtx,mdadaux\nuse-ipv4=yes\nuse-ipv6=no\n[wide-area]\nenable-wide-area=no\n[publish]\npublish-workstation=no\npublish-addresses=no\n")
-  }
   let binary = @fs.realpath("_build/native/debug/build/tests/protocol_live/protocol_live.exe")
   let results : Map[String, Json] = Map([])
   for mode in modes {
