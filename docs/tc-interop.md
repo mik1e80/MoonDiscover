@@ -307,7 +307,19 @@ A 三轮分别在 34ms、34ms、20ms 观察到 Avahi 回包，均早于末包。
 | 原始 SRV TTL 120 秒 | `target` 收到三份带原始 120 秒 TTL 的正向 SRV。最后一份到达 120000 ms 后，其端口从快照消失，PTR 仍在，实例降为未完成。此次过滤了 19 份接收侧组播查询。 |
 | 原始 PTR goodbye | Avahi 发送的 TTL 0 撤销报文逐字节匹配。共享主机的另一个实例 `early` 的正向响应在 `target` 的 goodbye 后 568 ms 才到达，`target` 仍在 1005 ms 后以 `goodbye` 移除。 |
 
-首轮探针把完整实例限定为仅含一条 IPv4 地址，Avahi 的 IPv4 组播封包还携带 AAAA，导致断言一直未达到。改为验证预期 IPv4 地址存在后复跑通过。相同实例的迟到正向 PTR 与 goodbye 相互作用、正常查询刷新和原始 TTL 到期后的重新解析、第二台物理设备及 Bonjour 仍待验证。[首轮日志](https://github.com/mik1e80/MoonDiscover/actions/runs/46120726681)
+首轮探针把完整实例限定为仅含一条 IPv4 地址，Avahi 的 IPv4 组播封包还携带 AAAA，导致断言一直未达到。改为验证预期 IPv4 地址存在后复跑通过。[首轮日志](https://github.com/mik1e80/MoonDiscover/actions/runs/46120726681)
+
+### 同实例 goodbye 救回、正常刷新和到期后恢复
+
+2026-11-28（北京时间），沿用两端独立的 Linux veth 命名空间和 Avahi 0.8。每项使用新建的 Browser 与发布实例，并核对发送端和接收端的组播 UDP 载荷。复跑三项均通过。[原始报文与实测数据](evidence/linux-avahi-live-refresh-recovery-20261128.json) · [Linux CI](https://github.com/mik1e80/MoonDiscover/actions/runs/46152208405)
+
+| 场景 | 实测 |
+| --- | --- |
+| 同一实例的正向 PTR 在 goodbye 宽限内迟到 | 实例先完整解析，Avahi 的下一份正向公告进入 450 ms 延迟队列，随后发送的 goodbye 先到。包含同一实例正向 PTR 的原封包在唯一一份 goodbye 后 428 ms 到达，实例持续完整到 1158 ms，期间无目标实例移除或不可用事件。 |
+| 正常组播查询刷新 | 保持查询畅通。Browser 在上一份 SRV 后 97202 ms 发出目标 SRV 查询，发送端实收查询并观察到 Avahi 回包。接收端收到相同的 120 秒 SRV 响应。实例越过旧到期点，持续完整到上一份 SRV 后 120503 ms。 |
+| 原始 120 秒 TTL 到期后恢复 | 到期前过滤了 19 份出站组播查询。旧 SRV 到达 120006 ms 后，快照失去端口。随后解除过滤，Browser 自动发出 SRV 查询并从 Avahi 原封包恢复完整解析，距观察到到期 122 ms。 |
+
+首轮的同实例救回和正常刷新已通过，到期恢复在解除查询过滤时因测试脚本使用了不受支持的 `tc` 参数退出。改为删除隔离接收网卡的 egress 队列后，三项全部通过。仍待验证仅含 PTR 的迟到原封包、超过宽限后迟到的正向公告、长期链路抖动、第二台物理设备和 Bonjour。[首轮日志](https://github.com/mik1e80/MoonDiscover/actions/runs/46151668234)
 
 ## 查询方向随机丢包
 
@@ -431,7 +443,7 @@ A 三轮分别在 34ms、34ms、20ms 观察到 Avahi 回包，均早于末包。
 
 使用 MoonBit 1.0 RC 的后续 CI 中，另取八轮独立随机样本，均在 1920 秒内完成解析，耗时 148–127180 ms。固定种子补充轮在 1023087 ms 重发，1023178 ms 完成解析。十二 Browser 的双向 160 秒突发丢包三轮均为 12/12 完整解析，耗时 511137–511155 ms。[RC 专项日志](https://github.com/mik1e80/MoonDiscover/actions/runs/46022698012/job/140586095417)
 
-仍待验证十四个及以上查询器、十三个及以上查询器叠加链路故障、Avahi 的隔离链路 TC 续包故障、不同双向丢包率、其他突发持续时间和相关丢包模型、独立随机样本在 960 秒后的完整解析、超过 1920 秒的恢复、其他并发规模、迟到的同实例正向 PTR 与 goodbye 的原封包组合、两台物理设备，以及 Windows 与 Bonjour 的同类 TC 实验。长期实网与正式发布验收另行跟踪。
+仍待验证十四个及以上查询器、十三个及以上查询器叠加链路故障、Avahi 的隔离链路 TC 续包故障、不同双向丢包率、其他突发持续时间和相关丢包模型、独立随机样本在 960 秒后的完整解析、超过 1920 秒的恢复、其他并发规模、仅含 PTR 的原封包及超出 goodbye 宽限后才到达的正向公告、两台物理设备，以及 Windows 与 Bonjour 的同类 TC 实验。长期实网与正式发布验收另行跟踪。
 
 复现使用仓库固定 MoonBit 工具链、正在运行的 Avahi daemon、avahi-publish-service 和已安装 tests/interop/requirements.txt 的 Python。脚本会探测主 IPv4，命令中的附加地址需预先配置在同一测试接口上。以下地址为专用 CI 示例。报告位于 `.tools/tc-interop.json`。传入四至十二个附加地址分别运行五至十三查询器，传入三个运行四查询器和续包顺序实验，传入两个运行连续 TC 与三查询器实验，传入一个运行双查询器与首包复测。
 
