@@ -279,6 +279,7 @@ async fn extended_probe(sources : Array[String]) -> Unit {
         "tx_ms": Json::array(emitted),
         "a_observed_query_ms": Json::array(heard),
         "a_observed_responses": by_responder(seen, names, tail_at),
+        "competitors_after_tail": Json::array(waiter_reports),
         "b_after_tail": waiter_reports.get(0).unwrap_or(Json::null()),
         "c_after_tail": waiter_reports.get(1).unwrap_or(Json::null()),
         "d_after_tail": waiter_reports.get(2).unwrap_or(Json::null()),
