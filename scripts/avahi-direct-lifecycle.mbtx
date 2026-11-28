@@ -52,13 +52,15 @@ async fn report_followup(
   tx : String, rx : String, tx_ip : String, mode : String, stem : String,
   target : @process.Process, tx_probe : @process.Process, rx_probe : @process.Process,
 ) -> Json {
-  let filters = if mode == "rescue" {
+  let filters = if mode == "rescue" || mode == "late-full" {
     ready(stem + "-rx.resolved", rx_probe, stem + "-rx.log")
     delay_responses(tx, tx_ip)
     @fs.write_file(stem + "-tx.armed", "")
     ready(stem + "-tx.delayed", tx_probe, stem + "-tx.log")
     stop_delay(tx)
     target.cancel()
+    query_stats(rx)
+  } else if mode == "ptr-only" {
     query_stats(rx)
   } else if mode == "recover" {
     ready(stem + "-rx.expired", rx_probe, stem + "-rx.log", attempts=7000)
@@ -72,7 +74,7 @@ async fn report_followup(
   guard rx_probe.wait() == 0 else { fail(@fs.read_file(stem + "-rx.log").text()) }
   let sent = @fs.read_file(stem + "-tx.json").json()
   let received = @fs.read_file(stem + "-rx.json").json()
-  if mode == "rescue" {
+  if mode == "rescue" || mode == "ptr-only" || mode == "late-full" {
     guard sent is { "initial": { "udp_hex": ti, .. },
       "delayed": { "at_ms": Number(tp, ..), "udp_hex": sp, .. },
       "goodbye": { "at_ms": Number(tg, ..), "udp_hex": sg, .. }, .. } &&
@@ -117,8 +119,13 @@ async fn direct_trial(binary : String, run_dir : String, mode : String) -> Json 
     let _ = command("ip", ["-n", ns, "route", "add", "224.0.0.251/32", "dev", device, "src", ip])
   }
   let _ = command("ip", in_ns(tx, "tc", ["qdisc", "add", "dev", "mdadtx", "root", "handle", "1:", "prio"]))
+  let delay = match mode {
+    "rescue" | "ptr-only" => "450ms"
+    "late-full" => "1450ms"
+    _ => "5000ms"
+  }
   let _ = command("ip", in_ns(tx, "tc", ["qdisc", "add", "dev", "mdadtx", "parent", "1:3",
-    "handle", "20:", "netem", "delay", if mode == "rescue" { "450ms" } else { "5000ms" }]))
+    "handle", "20:", "netem", "delay", delay]))
   // Keep the receive-side Browser's QM packets off the link. In the expiry
   // arm, this avoids refresh responses changing the last observed SRV time.
   let _ = command("ip", in_ns(rx, "tc", ["qdisc", "add", "dev", "mdadrx", "clsact"]))
@@ -173,6 +180,22 @@ async fn direct_trial(binary : String, run_dir : String, mode : String) -> Json 
       "_mdavdirect._tcp", "18424", "stage=target"]), extra_env=env,
       stderr=@process.redirect_to_file(stem + "-target.log"), no_wait=true)
     defer target.cancel()
+    if mode == "ptr-only" {
+      ready(stem + "-rx.resolved", rx_probe, stem + "-rx.log")
+      // Keep the separate record clear of the service's initial announcement burst.
+      @async.sleep(4200)
+      delay_responses(tx, tx_ip)
+      @fs.write_file(stem + "-tx.armed", "")
+      let ptr_log = @process.redirect_to_file(stem + "-ptr-only.log")
+      let ptr = @process.spawn(group, "ip", in_ns(tx, "/usr/bin/python3", ["tests/interop/avahi_ptr_fixture.py"]),
+        extra_env=env, stdout=ptr_log, stderr=ptr_log, no_wait=true)
+      defer ptr.cancel()
+      ready(stem + "-tx.delayed", tx_probe, stem + "-ptr-only.log")
+      stop_delay(tx)
+      ptr.cancel()
+      let _ = ptr.wait()
+      target.cancel()
+    }
     if followup {
       return report_followup(tx, rx, tx_ip, mode, stem, target, tx_probe, rx_probe)
     }
@@ -216,8 +239,9 @@ async fn main {
   let modes = match args[1:] {
     [] => ["expiry", "goodbye"]
     ["follow-up"] => ["rescue", "refresh", "recover"]
-    [("rescue" | "refresh" | "recover") as mode] => [mode]
-    _ => fail("usage: avahi-direct-lifecycle.mbtx [follow-up|rescue|refresh|recover]")
+    ["withdrawal"] => ["ptr-only", "late-full"]
+    [("rescue" | "refresh" | "recover" | "ptr-only" | "late-full") as mode] => [mode]
+    _ => fail("usage: avahi-direct-lifecycle.mbtx [follow-up|withdrawal|rescue|refresh|recover|ptr-only|late-full]")
   }
   let isolated = command("readlink", ["/proc/self/ns/mnt"])
   let host = command("readlink", ["/proc/1/ns/mnt"])

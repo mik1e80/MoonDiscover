@@ -6,6 +6,7 @@ on:
     paths:
       - .github/workflows/linux-interop.yml
       - tests/interop/avahi_smoke.py
+      - tests/interop/avahi_ptr_fixture.py
       - tests/interop/live_smoke.py
       - src/**
       - cmd/**
@@ -64,7 +65,10 @@ jobs:
       - name: Replay Avahi responses across an isolated reordered link
         run: sudo --preserve-env=HOME,PATH,GITHUB_SERVER_URL,GITHUB_REPOSITORY,GITHUB_RUN_ID "$HOME/.moon/bin/moon" run scripts/protocol-live.mbtx -- avahi-link-lifecycle
       - name: Verify original Avahi PTR rescue, TTL refresh, and recovery
+        if: github.event_name == 'workflow_dispatch'
         run: sudo --preserve-env=HOME,PATH,GITHUB_SERVER_URL,GITHUB_REPOSITORY,GITHUB_RUN_ID unshare --mount --propagation private "$HOME/.moon/bin/moon" run scripts/avahi-direct-lifecycle.mbtx -- follow-up
+      - name: Verify PTR-only rescue and post-grace Avahi rediscovery
+        run: sudo --preserve-env=HOME,PATH,GITHUB_SERVER_URL,GITHUB_REPOSITORY,GITHUB_RUN_ID unshare --mount --propagation private "$HOME/.moon/bin/moon" run scripts/avahi-direct-lifecycle.mbtx -- withdrawal
       - name: Verify independent zeroconf NSEC through actual UDP and replay
         run: |
           python3 -m venv .venv

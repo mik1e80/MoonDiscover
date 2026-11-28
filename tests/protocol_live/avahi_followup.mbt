@@ -51,6 +51,9 @@ async fn avahi_followup_tx(
   mode : String,
   prefix : String,
 ) -> Json {
+  if mode == "ptr-only" || mode == "late-full" {
+    return avahi_withdrawal_tx(ip, mode, prefix)
+  }
   let socket = @native.MulticastSocket::open(ip)
   defer socket.close()
   let observed : Map[String, Json] = Map([])
@@ -106,6 +109,9 @@ async fn avahi_followup_rx(
   mode : String,
   prefix : String,
 ) -> Json {
+  if mode == "ptr-only" || mode == "late-full" {
+    return avahi_withdrawal_rx(ip, peer, mode, prefix)
+  }
   let monitor = @native.MulticastSocket::open(ip)
   defer monitor.close()
   let browser = @native.Browser::open(ip, seed=Some(31U))
