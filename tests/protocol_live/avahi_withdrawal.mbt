@@ -152,7 +152,9 @@ async fn avahi_withdrawal_rx(
         @engine.Removed(s, "goodbye") if s.instance.to_presentation() ==
           avahi_followup_target => {
           if ptr_only {
-            fail("PTR-only response did not preserve instance visibility")
+            fail(
+              "PTR-only response did not preserve instance visibility: first goodbye=\{goodbye_at}, last goodbye=\{last_goodbye}, late positive=\{positive_at}",
+            )
           }
           guard goodbye_at >= 0L && positive_at < 0L else {
             fail(

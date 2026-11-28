@@ -41,13 +41,14 @@ jobs:
           curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash -s -- "$version"
           echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
           sudo apt-get update -qq
-          sudo apt-get install -y avahi-daemon avahi-utils python3-dbus iproute2
+          sudo apt-get install -y avahi-daemon avahi-utils python3-dbus iproute2 tcpdump
           sudo systemctl start dbus avahi-daemon
           avahi-daemon --version
       - name: Build only live experiment entry points
+        id: build_live
         run: |
           moon update
-          moon build cmd/moondiscover examples/http_connect tests/native_cancel tests/protocol_live tests/nsec_probe tests/native_ttl --target native
+          moon build cmd/moondiscover examples/http_connect tests/native_cancel tests/protocol_live tests/nsec_probe tests/native_ttl tests/tc_interop --target native
       - name: Observe actual IPv4 multicast HTTP update goodbye and replay
         run: /usr/bin/python3 tests/interop/avahi_smoke.py --output .tools/avahi-linux.json
       - name: Independently verify Known-Answer UDP and Avahi subtype publication
@@ -69,6 +70,9 @@ jobs:
         run: sudo --preserve-env=HOME,PATH,GITHUB_SERVER_URL,GITHUB_REPOSITORY,GITHUB_RUN_ID unshare --mount --propagation private "$HOME/.moon/bin/moon" run scripts/avahi-direct-lifecycle.mbtx -- follow-up
       - name: Verify PTR-only rescue and post-grace Avahi rediscovery
         run: sudo --preserve-env=HOME,PATH,GITHUB_SERVER_URL,GITHUB_REPOSITORY,GITHUB_RUN_ID unshare --mount --propagation private "$HOME/.moon/bin/moon" run scripts/avahi-direct-lifecycle.mbtx -- withdrawal
+      - name: Compare Avahi TC responses under isolated loss and reorder
+        if: success() || (failure() && steps.build_live.outcome == 'success')
+        run: sudo --preserve-env=HOME,PATH,GITHUB_SERVER_URL,GITHUB_REPOSITORY,GITHUB_RUN_ID unshare --mount --propagation private "$HOME/.moon/bin/moon" run scripts/avahi-direct-lifecycle.mbtx -- tc-faults
       - name: Verify independent zeroconf NSEC through actual UDP and replay
         run: |
           python3 -m venv .venv

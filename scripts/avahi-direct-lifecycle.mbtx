@@ -48,6 +48,56 @@ async fn query_stats(rx : String, device? : String = "mdadrx") -> Json {
   @json.parse(command("ip", in_ns(rx, "tc", ["-j", "-s", "filter", "show", "dev", device, "egress"])))
 }
 
+async fn avahi_tc_arm(tx : String, rx : String, tx_ip : String, rx_ip : String,
+  binary : String, stem : String, arm : String, trial : Int) -> Json {
+  let device = "mdadrx"
+  let _ = command("ip", in_ns(rx, "tc", ["qdisc", "add", "dev", device, "root", "handle", "1:", "prio"]))
+  defer @async.protect_from_cancel(() => ignore(command("ip", in_ns(rx, "tc",
+    ["qdisc", "del", "dev", device, "root"]))))
+  let options = match arm {
+    "drop" => ["loss", "100%"]
+    "reorder" => ["delay", "125ms"]
+    _ => ["delay", "0ms"]
+  }
+  let _ = command("ip", in_ns(rx, "tc", ["qdisc", "add", "dev", device, "parent", "1:3",
+    "handle", "20:", "netem", ..options]))
+  // Constrain the fault to the two-answer TC continuation in the isolated fixture.
+  let _ = command("ip", in_ns(rx, "tc", ["filter", "add", "dev", device, "parent", "1:",
+    "protocol", "ip", "prio", "1", "u32", "match", "ip", "protocol", "17", "0xff",
+    "match", "ip", "src", rx_ip + "/32", "match", "ip", "dst", "224.0.0.251/32",
+    "match", "ip", "dport", "5353", "0xffff", "match", "u16", "0x0200", "0xffff", "at", "30",
+    "match", "u16", "2", "0xffff", "at", "34", "flowid", "1:3"]))
+  let prefix = stem + "-" + arm + "-" + trial.to_string()
+  @async.with_task_group(group => {
+    let monitor = @process.spawn(group, "ip", in_ns(tx, binary,
+      ["--link-receive", tx_ip, rx_ip, prefix + ".ready"]),
+      stdout=@process.redirect_to_file(prefix + ".json"),
+      stderr=@process.redirect_to_file(prefix + ".log"), no_wait=true)
+    defer monitor.cancel()
+    ready(prefix + ".ready", monitor, prefix + ".log")
+    let sent = @json.parse(command("ip", in_ns(rx, binary, ["--link-send", rx_ip, tx_ip])))
+    guard monitor.wait() == 0 else { fail(@fs.read_file(prefix + ".log").text()) }
+    let received = @fs.read_file(prefix + ".json").json()
+    let queues = @json.parse(command("ip", in_ns(rx, "tc", ["-j", "-s", "qdisc", "show", "dev", device])))
+    let order = match arm {
+      "drop" => [0, 1, 3]
+      "reorder" => [0, 1, 3, 2]
+      _ => [0, 1, 2, 3]
+    }
+    let (packets, drops) = if arm == "drop" { (0, 1) } else { (1, 0) }
+    guard sent is { "send_order": emitted, "zeroconf": { "unknown_ptr_ms": Number(_), .. } as reply, .. } &&
+      emitted == Json([0, 1, 2, 3]) &&
+      received is { "receive_order": arrived, .. } && arrived == Json(order) &&
+      queues is Array(all) && all.filter(q => q is { "kind": "netem", "handle": "20:", .. }) is [queue] &&
+      queue is { "packets": p, "drops": d, .. } && p == Json(packets) && d == Json(drops) else {
+      fail("Avahi TC order, netem counters, or shared missing PTR differed: " +
+        sent.stringify() + " " + received.stringify() + " " + queues.stringify())
+    }
+    Json::object({ "arm": Json(arm), "trial": Json(trial), "received_queries": received,
+      "send_order": emitted, "avahi_reply": reply, "netem": queue })
+  })
+}
+
 async fn report_followup(
   tx : String, rx : String, tx_ip : String, mode : String, stem : String,
   target : @process.Process, tx_probe : @process.Process, rx_probe : @process.Process,
@@ -73,7 +123,14 @@ async fn report_followup(
     Json::array([])
   }
   guard tx_probe.wait() == 0 else { fail(@fs.read_file(stem + "-tx.log").text()) }
-  guard rx_probe.wait() == 0 else { fail(@fs.read_file(stem + "-rx.log").text()) }
+  if rx_probe.wait() != 0 {
+    let error = @fs.read_file(stem + "-rx.log").text()
+    if mode == "ptr-reorder" {
+      let qdisc = command("ip", in_ns(tx, "tc", ["-j", "-s", "qdisc", "show", "dev", "mdadaux"]))
+      fail(error + " Auxiliary queue: " + qdisc)
+    }
+    fail(error)
+  }
   let sent = @fs.read_file(stem + "-tx.json").json()
   let sent = if mode == "ptr-reorder" {
     guard sent is Object(fields) else { fail("missing transmitter observations") }
@@ -154,7 +211,7 @@ async fn direct_trial(binary : String, run_dir : String, mode : String) -> Json 
   // Keep the receive-side Browser's QM packets off the link. In the expiry
   // arm, this avoids refresh responses changing the last observed SRV time.
   let _ = command("ip", in_ns(rx, "tc", ["qdisc", "add", "dev", rx_device, "clsact"]))
-  if mode != "refresh" {
+  if mode != "refresh" && mode != "tc-faults" {
     let _ = command("ip", in_ns(rx, "tc", ["filter", "add", "dev", rx_device, "egress",
       "protocol", "ip", "flower", "ip_proto", "udp", "dst_ip", "224.0.0.251", "dst_port", "5353",
       "action", "drop"]))
@@ -176,6 +233,25 @@ async fn direct_trial(binary : String, run_dir : String, mode : String) -> Json 
     defer daemon.cancel()
     ready("/run/avahi-daemon/pid", daemon, stem + "-avahi.log")
     @async.sleep(200)
+    if mode == "tc-faults" {
+      let tc_binary = @fs.realpath("_build/native/debug/build/tests/tc_interop/tc_interop.exe")
+      let known = @process.spawn(group, "ip", in_ns(tx, "avahi-publish-service",
+        ["zc-known", "_md-tcproof._tcp", "18421"]), extra_env=env, no_wait=true)
+      defer known.cancel()
+      let unknown = @process.spawn(group, "ip", in_ns(tx, "avahi-publish-service",
+        ["zc-unknown", "_md-tcproof._tcp", "18422"]), extra_env=env, no_wait=true)
+      defer unknown.cancel()
+      @async.sleep(3000)
+      let trials : Array[Json] = []
+      for trial in 1..=3 {
+        for arm in ["control", "drop", "reorder"] {
+          guard known.try_wait() is None && unknown.try_wait() is None else { fail("Avahi publication exited") }
+          trials.push(avahi_tc_arm(tx, rx, tx_ip, rx_ip, tc_binary, stem, arm, trial))
+          @async.sleep(900)
+        }
+      }
+      return Json::object({ "trials": Json::array(trials), "isolated_link": Json(true) })
+    }
     let tx_args = if followup { ["avahi-followup-tx", tx_ip, mode, stem + "-tx", rx_ip] }
       else { ["avahi-direct-tx", tx_ip, mode, stem + "-tx"] }
     let rx_mode = if followup { "avahi-followup-rx" } else { "avahi-direct-rx" }
@@ -211,6 +287,10 @@ async fn direct_trial(binary : String, run_dir : String, mode : String) -> Json 
       stderr=@process.redirect_to_file(stem + "-target.log"), no_wait=true)
     defer target.cancel()
     if dual {
+      let trace = @process.spawn(group, "ip", in_ns(rx, "tcpdump",
+        ["-l", "-n", "-i", rx_device, "udp", "dst", "port", "5353"]),
+        stdout=@process.redirect_to_file(stem + "-link.log"), no_wait=true)
+      defer trace.cancel()
       ready(stem + "-rx.resolved", rx_probe, stem + "-rx.log")
       let aux = @process.spawn(group, "ip", in_ns(tx, binary, ["avahi-ptr-source", aux_ip,
         stem + "-aux.ready"]), stdout=@process.redirect_to_file(stem + "-aux.json"),
@@ -290,8 +370,8 @@ async fn main {
     [] => ["expiry", "goodbye"]
     ["follow-up"] => ["rescue", "refresh", "recover"]
     ["withdrawal"] => ["ptr-only", "late-full", "ptr-reorder"]
-    [("rescue" | "refresh" | "recover" | "ptr-only" | "ptr-reorder" | "late-full") as mode] => [mode]
-    _ => fail("usage: avahi-direct-lifecycle.mbtx [follow-up|withdrawal|rescue|refresh|recover|ptr-only|ptr-reorder|late-full]")
+    [("rescue" | "refresh" | "recover" | "ptr-only" | "ptr-reorder" | "late-full" | "tc-faults") as mode] => [mode]
+    _ => fail("usage: avahi-direct-lifecycle.mbtx [follow-up|withdrawal|rescue|refresh|recover|ptr-only|ptr-reorder|late-full|tc-faults]")
   }
   let isolated = command("readlink", ["/proc/self/ns/mnt"])
   let host = command("readlink", ["/proc/1/ns/mnt"])
@@ -332,6 +412,8 @@ async fn main {
       @env.get_env_var("GITHUB_RUN_ID").unwrap_or("")),
     "cases": Json::object(results),
   })
-  @fs.write_file(".tools/protocol-live-avahi-direct-lifecycle.json", report.stringify(indent=2) + "\n")
+  let output = if modes == ["tc-faults"] { ".tools/protocol-live-avahi-tc-faults.json" }
+    else { ".tools/protocol-live-avahi-direct-lifecycle.json" }
+  @fs.write_file(output, report.stringify(indent=2) + "\n")
   println(report.stringify())
 }
