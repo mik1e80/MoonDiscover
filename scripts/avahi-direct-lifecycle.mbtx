@@ -222,6 +222,13 @@ async fn direct_trial(binary : String, run_dir : String, mode : String) -> Json 
         stderr=@process.redirect_to_file(stem + "-aux-publisher.log"), no_wait=true)
       defer ptr.cancel()
       guard aux.wait() == 0 else { fail(@fs.read_file(stem + "-aux.log").text()) }
+      // Preserve the positive already queued by netem and keep subsequent
+      // auxiliary announcements/withdrawals off the receiver's link.
+      let _ = command("ip", in_ns(tx, "tc", ["qdisc", "add", "dev", "mdadaux", "clsact"]))
+      let _ = command("ip", in_ns(tx, "tc", ["filter", "add", "dev", "mdadaux", "egress",
+        "protocol", "ip", "flower", "ip_proto", "udp", "dst_port", "5353", "action", "drop"]))
+      ptr.cancel()
+      let _ = ptr.wait()
       target.cancel()
       return report_followup(tx, rx, tx_ip, mode, stem, target, tx_probe, rx_probe)
     }
