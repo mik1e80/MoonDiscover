@@ -19,8 +19,8 @@ fn in_ns(ns : String, program : String, args : Array[String]) -> Array[String] {
   ["netns", "exec", ns, program, ..args]
 }
 
-async fn ready(marker : String, child : @process.Process, log : String) -> Unit {
-  for _ in 0..<400 {
+async fn ready(marker : String, child : @process.Process, log : String, attempts? : Int = 400) -> Unit {
+  for _ in 0..<attempts {
     if @fs.exists(marker) { return }
     if child.try_wait() is Some(code) {
       fail("process exited \{code} while waiting for \{marker}: " + @fs.read_file(log).text())
@@ -30,7 +30,76 @@ async fn ready(marker : String, child : @process.Process, log : String) -> Unit 
   fail("marker timeout: " + marker + ": " + @fs.read_file(log).text())
 }
 
+async fn delay_responses(tx : String, tx_ip : String) -> Unit {
+  let _ = command("ip", in_ns(tx, "tc", ["filter", "add", "dev", "mdadtx", "parent", "1:",
+    "protocol", "ip", "prio", "1", "u32", "match", "ip", "protocol", "17", "0xff",
+    "match", "ip", "src", tx_ip + "/32", "match", "ip", "dst", "224.0.0.251/32",
+    "match", "ip", "sport", "5353", "0xffff", "match", "ip", "dport", "5353", "0xffff",
+    "match", "u16", "0x8000", "0x8000", "at", "30", "flowid", "1:3"]))
+}
+
+async fn stop_delay(tx : String) -> Unit {
+  // Keep packets that have already entered the delay queue.
+  let _ = command("ip", in_ns(tx, "tc", ["filter", "del", "dev", "mdadtx", "parent",
+    "1:", "protocol", "ip", "prio", "1"]))
+}
+
+async fn query_stats(rx : String) -> Json {
+  @json.parse(command("ip", in_ns(rx, "tc", ["-j", "-s", "filter", "show", "dev", "mdadrx", "egress"])))
+}
+
+async fn report_followup(
+  tx : String, rx : String, tx_ip : String, mode : String, stem : String,
+  target : @process.Process, tx_probe : @process.Process, rx_probe : @process.Process,
+) -> Json {
+  let filters = if mode == "rescue" {
+    ready(stem + "-rx.resolved", rx_probe, stem + "-rx.log")
+    delay_responses(tx, tx_ip)
+    @fs.write_file(stem + "-tx.armed", "")
+    ready(stem + "-tx.delayed", tx_probe, stem + "-tx.log")
+    stop_delay(tx)
+    target.cancel()
+    query_stats(rx)
+  } else if mode == "recover" {
+    ready(stem + "-rx.expired", rx_probe, stem + "-rx.log", attempts=7000)
+    let stats = query_stats(rx)
+    let _ = command("ip", in_ns(rx, "tc", ["filter", "del", "dev", "mdadrx", "egress", "protocol", "ip"]))
+    stats
+  } else {
+    Json::array([])
+  }
+  guard tx_probe.wait() == 0 else { fail(@fs.read_file(stem + "-tx.log").text()) }
+  guard rx_probe.wait() == 0 else { fail(@fs.read_file(stem + "-rx.log").text()) }
+  let sent = @fs.read_file(stem + "-tx.json").json()
+  let received = @fs.read_file(stem + "-rx.json").json()
+  if mode == "rescue" {
+    guard sent is { "initial": { "udp_hex": ti, .. },
+      "delayed": { "at_ms": Number(tp, ..), "udp_hex": sp, .. },
+      "goodbye": { "at_ms": Number(tg, ..), "udp_hex": sg, .. }, .. } &&
+      received is { "observed": { "initial": { "udp_hex": ri, .. },
+        "delayed": { "at_ms": Number(rp, ..), "udp_hex": dp, .. },
+        "goodbye": { "at_ms": Number(rg, ..), "udp_hex": dg, .. }, .. }, .. } &&
+      tp < tg && rg < rp && ti == ri && sp == dp && sg == dg else {
+      fail("same-instance PTR/goodbye order or original bytes did not match")
+    }
+  } else {
+    guard sent is { "browser_srv_query": { "at_ms": Number(q, ..), .. },
+      "answer": { "at_ms": Number(a, ..), "udp_hex": wire, .. }, .. } &&
+      received is { "previous_srv_at_ms": Number(previous, ..),
+        "observed": { "answer": { "udp_hex": arrived, .. }, .. }, .. } &&
+      q <= a && a - q <= 500.0 && wire == arrived &&
+      (if mode == "refresh" { q - previous >= 95000.0 && q - previous <= 100000.0 }
+        else { q - previous >= 119950.0 }) else {
+      fail("Browser SRV query and matching original Avahi reply were not observed: " +
+        sent.stringify() + " " + received.stringify())
+    }
+  }
+  Json::object({ "mode": Json(mode), "transmitted": sent, "received": received,
+    "receiver_query_filter_before_release": filters, "original_bytes_matched": Json(true) })
+}
+
 async fn direct_trial(binary : String, run_dir : String, mode : String) -> Json {
+  let followup = mode != "expiry" && mode != "goodbye"
   let tx = "mdavdirect-tx"
   let rx = "mdavdirect-rx"
   let tx_ip = "198.51.100.20"
@@ -49,13 +118,15 @@ async fn direct_trial(binary : String, run_dir : String, mode : String) -> Json 
   }
   let _ = command("ip", in_ns(tx, "tc", ["qdisc", "add", "dev", "mdadtx", "root", "handle", "1:", "prio"]))
   let _ = command("ip", in_ns(tx, "tc", ["qdisc", "add", "dev", "mdadtx", "parent", "1:3",
-    "handle", "20:", "netem", "delay", "5000ms"]))
+    "handle", "20:", "netem", "delay", if mode == "rescue" { "450ms" } else { "5000ms" }]))
   // Keep the receive-side Browser's QM packets off the link. In the expiry
   // arm, this avoids refresh responses changing the last observed SRV time.
   let _ = command("ip", in_ns(rx, "tc", ["qdisc", "add", "dev", "mdadrx", "clsact"]))
-  let _ = command("ip", in_ns(rx, "tc", ["filter", "add", "dev", "mdadrx", "egress",
-    "protocol", "ip", "flower", "ip_proto", "udp", "dst_ip", "224.0.0.251", "dst_port", "5353",
-    "action", "drop"]))
+  if mode != "refresh" {
+    let _ = command("ip", in_ns(rx, "tc", ["filter", "add", "dev", "mdadrx", "egress",
+      "protocol", "ip", "flower", "ip_proto", "udp", "dst_ip", "224.0.0.251", "dst_port", "5353",
+      "action", "drop"]))
+  }
   let stem = run_dir + "/" + mode
   let bus_path = "/run/avahi-daemon/probe-bus"
   let bus_address = "unix:path=" + bus_path
@@ -72,11 +143,14 @@ async fn direct_trial(binary : String, run_dir : String, mode : String) -> Json 
     defer daemon.cancel()
     ready("/run/avahi-daemon/pid", daemon, stem + "-avahi.log")
     @async.sleep(200)
-    let tx_probe = @process.spawn(group, "ip", in_ns(tx, binary, ["avahi-direct-tx", tx_ip,
-      mode, stem + "-tx"]), stdout=@process.redirect_to_file(stem + "-tx.json"),
+    let tx_args = if followup { ["avahi-followup-tx", tx_ip, mode, stem + "-tx", rx_ip] }
+      else { ["avahi-direct-tx", tx_ip, mode, stem + "-tx"] }
+    let rx_mode = if followup { "avahi-followup-rx" } else { "avahi-direct-rx" }
+    let tx_probe = @process.spawn(group, "ip", in_ns(tx, binary, tx_args),
+      stdout=@process.redirect_to_file(stem + "-tx.json"),
       stderr=@process.redirect_to_file(stem + "-tx.log"), no_wait=true)
     defer tx_probe.cancel()
-    let rx_probe = @process.spawn(group, "ip", in_ns(rx, binary, ["avahi-direct-rx", rx_ip,
+    let rx_probe = @process.spawn(group, "ip", in_ns(rx, binary, [rx_mode, rx_ip,
       mode, stem + "-rx", tx_ip]), stdout=@process.redirect_to_file(stem + "-rx.json"),
       stderr=@process.redirect_to_file(stem + "-rx.log"), no_wait=true)
     defer rx_probe.cancel()
@@ -84,25 +158,24 @@ async fn direct_trial(binary : String, run_dir : String, mode : String) -> Json 
     ready(stem + "-rx.ready", rx_probe, stem + "-rx.log")
     // Allow initial host-address publication before delaying service replies.
     @async.sleep(1600)
-    let _ = command("ip", in_ns(tx, "tc", ["filter", "add", "dev", "mdadtx", "parent", "1:",
-      "protocol", "ip", "prio", "1", "u32", "match", "ip", "protocol", "17", "0xff",
-      "match", "ip", "src", tx_ip + "/32", "match", "ip", "dst", "224.0.0.251/32",
-      "match", "ip", "sport", "5353", "0xffff", "match", "ip", "dport", "5353", "0xffff",
-      "match", "u16", "0x8000", "0x8000", "at", "30", "flowid", "1:3"]))
-    let early = @process.spawn(group, "ip", in_ns(tx, "avahi-publish-service", ["early",
-      "_mdavdirect._tcp", "18423", "stage=early"]), extra_env=env,
-      stderr=@process.redirect_to_file(stem + "-early.log"), no_wait=true)
-    defer early.cancel()
-    ready(stem + "-tx.early", tx_probe, stem + "-tx.log")
-    early.cancel()
-    ready(stem + "-tx.early_goodbye", tx_probe, stem + "-tx.log")
-    // Remove the classifier, preserving packets already in the delay queue.
-    let _ = command("ip", in_ns(tx, "tc", ["filter", "del", "dev", "mdadtx", "parent",
-      "1:", "protocol", "ip", "prio", "1"]))
+    if !followup {
+      delay_responses(tx, tx_ip)
+      let early = @process.spawn(group, "ip", in_ns(tx, "avahi-publish-service", ["early",
+        "_mdavdirect._tcp", "18423", "stage=early"]), extra_env=env,
+        stderr=@process.redirect_to_file(stem + "-early.log"), no_wait=true)
+      defer early.cancel()
+      ready(stem + "-tx.early", tx_probe, stem + "-tx.log")
+      early.cancel()
+      ready(stem + "-tx.early_goodbye", tx_probe, stem + "-tx.log")
+      stop_delay(tx)
+    }
     let target = @process.spawn(group, "ip", in_ns(tx, "avahi-publish-service", ["target",
       "_mdavdirect._tcp", "18424", "stage=target"]), extra_env=env,
       stderr=@process.redirect_to_file(stem + "-target.log"), no_wait=true)
     defer target.cancel()
+    if followup {
+      return report_followup(tx, rx, tx_ip, mode, stem, target, tx_probe, rx_probe)
+    }
     if mode == "goodbye" {
       @async.sleep(4400)
       ready(stem + "-rx.resolved", rx_probe, stem + "-rx.log")
@@ -128,8 +201,7 @@ async fn direct_trial(binary : String, run_dir : String, mode : String) -> Json 
     guard queues is Array(all) && all.filter(q => q is { "kind": "netem", "handle": "20:", .. }) is [
       { "packets": Number(n, ..), "drops": 0, .. } as queue
     ] && n >= 2.0 else { fail("unexpected isolated netem statistics") }
-    let query_filter = @json.parse(command("ip", in_ns(rx, "tc", ["-j", "-s", "filter",
-      "show", "dev", "mdadrx", "egress"])))
+    let query_filter = query_stats(rx)
     Json::object({
       "mode": Json(mode), "transmitted": transmitted, "received": received,
       "netem": queue, "receiver_query_filter": query_filter,
@@ -140,6 +212,13 @@ async fn direct_trial(binary : String, run_dir : String, mode : String) -> Json 
 }
 
 async fn main {
+  let args = @env.args()
+  let modes = match args[1:] {
+    [] => ["expiry", "goodbye"]
+    ["follow-up"] => ["rescue", "refresh", "recover"]
+    [("rescue" | "refresh" | "recover") as mode] => [mode]
+    _ => fail("usage: avahi-direct-lifecycle.mbtx [follow-up|rescue|refresh|recover]")
+  }
   let isolated = command("readlink", ["/proc/self/ns/mnt"])
   let host = command("readlink", ["/proc/1/ns/mnt"])
   guard isolated != host else { fail("requires a private mount namespace") }
@@ -153,13 +232,17 @@ async fn main {
   @fs.write_file(run_dir + "/avahi.conf",
     "[server]\nhost-name=mdavdirect\nallow-interfaces=mdadtx\nuse-ipv4=yes\nuse-ipv6=no\n[wide-area]\nenable-wide-area=no\n[publish]\npublish-workstation=no\n")
   let binary = @fs.realpath("_build/native/debug/build/tests/protocol_live/protocol_live.exe")
-  let expiry = direct_trial(binary, run_dir, "expiry")
-  // Each daemon is stopped with its associated private D-Bus process.
-  for name in ["pid", "probe-bus", "socket"] {
-    let path = mount + "/" + name
-    if @fs.exists(path) { @fs.remove(path) }
+  let results : Map[String, Json] = Map([])
+  for mode in modes {
+    // Each daemon is stopped with its associated private D-Bus process.
+    for name in ["pid", "probe-bus", "socket"] {
+      let path = mount + "/" + name
+      if @fs.exists(path) { @fs.remove(path) }
+    }
+    let trial = direct_trial(binary, run_dir, mode)
+    results[mode] = trial
+    println(Json::object({ "completed": Json(mode), "trial": trial }).stringify())
   }
-  let goodbye = direct_trial(binary, run_dir, "goodbye")
   let report = Json::object({
     "passed": Json(true),
     "publisher": Json(command("avahi-daemon", ["--version"])),
@@ -169,7 +252,7 @@ async fn main {
     "ci_run_url": Json(@env.get_env_var("GITHUB_SERVER_URL").unwrap_or("") + "/" +
       @env.get_env_var("GITHUB_REPOSITORY").unwrap_or("") + "/actions/runs/" +
       @env.get_env_var("GITHUB_RUN_ID").unwrap_or("")),
-    "expiry": expiry, "goodbye": goodbye,
+    "cases": Json::object(results),
   })
   @fs.write_file(".tools/protocol-live-avahi-direct-lifecycle.json", report.stringify(indent=2) + "\n")
   println(report.stringify())

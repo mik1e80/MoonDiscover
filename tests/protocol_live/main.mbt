@@ -28,6 +28,18 @@ async fn main {
       guard !peer.is_ipv6() else { fail("IPv4 peer required") }
       avahi_direct_rx(ip, peer.ip(), args[3], args[4])
     }
+    "avahi-followup-tx" | "avahi-followup-rx" => {
+      guard args.length() == 6 else {
+        fail("follow-up mode, report prefix and peer required")
+      }
+      let peer = @socket.Addr::parse(args[5] + ":0")
+      guard !peer.is_ipv6() else { fail("IPv4 peer required") }
+      if args[1] == "avahi-followup-tx" {
+        avahi_followup_tx(ip, peer.ip(), args[3], args[4])
+      } else {
+        avahi_followup_rx(ip, peer.ip(), args[3], args[4])
+      }
+    }
     "avahi-lifecycle-capture" => {
       guard args.length() == 4 else { fail("capture marker required") }
       avahi_lifecycle_capture(ip, args[3])
