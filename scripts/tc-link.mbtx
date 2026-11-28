@@ -301,10 +301,10 @@ async fn measure_multi_retry(binary : String, additional : Array[String], trial 
   observe_retry(binary, additional, trial, response_queue)
 }
 
-async fn measure_query_retry(binary : String, additional : Array[String], trial : Int, window_seconds? : Int = 0, burst_hold_ms? : Int = 0, seed? : String) -> Json {
+async fn measure_query_retry(binary : String, additional : Array[String], trial : Int, window_seconds? : Int = 0, burst_hold_ms? : Int = 0, seed? : String, loss? : String = "50%") -> Json {
   let _ = tc(["qdisc", "add", "dev", "mdtx", "root", "handle", "1:", "prio"])
   defer (ignore(tc(["qdisc", "del", "dev", "mdtx", "root"])))
-  attach_query_loss("192.0.2.0/27", rate=if burst_hold_ms > 0 { "100%" } else { "50%" }, seed?)
+  attach_query_loss("192.0.2.0/27", rate=if burst_hold_ms > 0 { "100%" } else { loss }, seed?)
   let ready = ".tools/tc-retry-peer-ready"
   let done = ".tools/tc-retry-peer-done"
   for marker in [ready, done] {
@@ -335,15 +335,16 @@ async fn measure_query_retry(binary : String, additional : Array[String], trial 
   result
 }
 
-async fn measure_bidirectional_retry(binary : String, additional : Array[String], trial : Int, window_seconds? : Int = 0, burst_hold_ms? : Int = 0, fixed_seeds? : (String, String)) -> Json {
+async fn measure_bidirectional_retry(binary : String, additional : Array[String], trial : Int, window_seconds? : Int = 0, burst_hold_ms? : Int = 0, fixed_seeds? : (String, String), losses? : (String, String) = ("50%", "50%")) -> Json {
   let _ = response_tc(["qdisc", "add", "dev", "mdrx", "root", "handle", "1:", "prio"])
   defer (ignore(response_tc(["qdisc", "del", "dev", "mdrx", "root"])))
   let (query_seed, response_seed) = match fixed_seeds {
     Some((query, response)) => (Some(query), Some(response))
     None => (None, None)
   }
-  attach_response_netem("loss", if burst_hold_ms > 0 { "100%" } else { "50%" }, seed?=response_seed)
-  let result = measure_query_retry(binary, additional, trial, window_seconds~, burst_hold_ms~, seed?=query_seed)
+  let (query_loss, response_loss) = losses
+  attach_response_netem("loss", if burst_hold_ms > 0 { "100%" } else { response_loss }, seed?=response_seed)
+  let result = measure_query_retry(binary, additional, trial, window_seconds~, burst_hold_ms~, seed?=query_seed, loss=query_loss)
   let response = response_queue()
   guard result is Object(fields) &&
     result is { "browsers": { "queriers": Array(queriers), .. }, .. } &&
@@ -535,6 +536,7 @@ async fn main {
   let random = args.get(3) == Some("--random-response")
   let random_query = args.get(3) == Some("--random-query")
   let mode = args.get(3)
+  let asymmetric = mode == Some("--asymmetric-loss")
   let long_burst = mode is Some("--multi-bidirectional-burst-5s" | "--multi-bidirectional-burst-10s" | "--multi-bidirectional-burst-20s" | "--multi-bidirectional-burst-40s" | "--multi-bidirectional-burst-80s" | "--multi-bidirectional-burst-160s")
   let extended_random = mode is Some("--bidirectional-30s" | "--bidirectional-60s" | "--bidirectional-120s" | "--bidirectional-240s" | "--bidirectional-480s" | "--bidirectional-960s" | "--bidirectional-1920s")
   let burst = long_burst || mode == Some("--multi-bidirectional-burst")
@@ -561,7 +563,7 @@ async fn main {
   let bidirectional = extended_random || burst || args.get(3) is Some("--bidirectional-retry" | "--multi-bidirectional-retry")
   let query_retry = bidirectional || args.get(3) is Some("--query-retry" | "--multi-query-retry")
   let last_octet = match args.get(3) {
-    None | Some("--response") | Some("--retry") | Some("--random-response") | Some("--random-query") | Some("--query-retry") | Some("--bidirectional-retry") | Some("--bidirectional-30s") | Some("--bidirectional-60s") | Some("--bidirectional-120s") | Some("--bidirectional-240s") | Some("--bidirectional-480s") | Some("--bidirectional-960s") | Some("--bidirectional-1920s") => 10
+    None | Some("--asymmetric-loss") | Some("--response") | Some("--retry") | Some("--random-response") | Some("--random-query") | Some("--query-retry") | Some("--bidirectional-retry") | Some("--bidirectional-30s") | Some("--bidirectional-60s") | Some("--bidirectional-120s") | Some("--bidirectional-240s") | Some("--bidirectional-480s") | Some("--bidirectional-960s") | Some("--bidirectional-1920s") => 10
     Some("--five") => 14
     Some("--six") => 15
     Some("--seven") => 16
@@ -574,7 +576,7 @@ async fn main {
     _ => 0
   }
   guard args.length() >= 3 && args.length() <= 4 && last_octet >= 10 else {
-    fail("usage: tc-link.mbtx <zeroconf-python> <source-commit> [--response|--multi-response|--advanced-response|--retry|--random-response|--random-query|--query-retry|--multi-query-retry|--bidirectional-retry|--multi-bidirectional-retry|--bidirectional-30s|--bidirectional-60s|--bidirectional-120s|--bidirectional-240s|--bidirectional-480s|--bidirectional-960s|--bidirectional-1920s|--multi-bidirectional-burst|--multi-bidirectional-burst-5s|--multi-bidirectional-burst-10s|--multi-bidirectional-burst-20s|--multi-bidirectional-burst-40s|--multi-bidirectional-burst-80s|--multi-bidirectional-burst-160s|--five|--six|--seven|--eight|--nine|--ten|--eleven|--twelve|--sixteen]")
+    fail("usage: tc-link.mbtx <zeroconf-python> <source-commit> [--response|--multi-response|--advanced-response|--retry|--random-response|--random-query|--query-retry|--multi-query-retry|--bidirectional-retry|--multi-bidirectional-retry|--bidirectional-30s|--bidirectional-60s|--bidirectional-120s|--bidirectional-240s|--bidirectional-480s|--bidirectional-960s|--bidirectional-1920s|--multi-bidirectional-burst|--multi-bidirectional-burst-5s|--multi-bidirectional-burst-10s|--multi-bidirectional-burst-20s|--multi-bidirectional-burst-40s|--multi-bidirectional-burst-80s|--multi-bidirectional-burst-160s|--five|--six|--seven|--eight|--nine|--ten|--eleven|--twelve|--sixteen|--asymmetric-loss]")
   }
   let additional : Array[String] = []
   for i in 11..=last_octet { additional.push("192.0.2.\{i}") }
@@ -621,7 +623,15 @@ async fn main {
       fail("plain baseline did not receive both registered PTRs: " + baseline.stringify())
     }
     let arms : Array[Json] = []
-    if query_retry {
+    if asymmetric {
+      for (query, response) in [("25%", "75%"), ("75%", "25%")] {
+        for trial in 1..=4 {
+          @async.sleep(1100)
+          let result = measure_bidirectional_retry(binary, [], trial, losses=(query, response))
+          arms.push(Json::object({ "query_loss": Json(query), "response_loss": Json(response), "result": result }))
+        }
+      }
+    } else if query_retry {
       let trials = if burst { 3 } else { 8 }
       for trial in 1..=trials {
         @async.sleep(1100)
@@ -661,7 +671,7 @@ async fn main {
         fail("no recovery after an initially blocked response: " + Json(arms).stringify())
       }
     }
-    for trial in 1..=(if advanced || query_retry { 0 } else { 3 }) {
+    for trial in 1..=(if advanced || query_retry || asymmetric { 0 } else { 3 }) {
       if multi_response {
         for mode in ["control", "drop", "restored", "delay"] {
           @async.sleep(800)
@@ -698,7 +708,9 @@ async fn main {
   }
   let report = Json::object({
     "source_commit": Json(args[2]),
-    "scenario": if extended_random {
+    "scenario": if asymmetric {
+      "one Browser with asymmetric isolated bidirectional random loss"
+    } else if extended_random {
       "one Browser with isolated veth bidirectional random loss over \{window_seconds} seconds"
     } else if long_burst {
       "twelve Browsers with overlapping bidirectional bursts held \{burst_hold_ms / 1000} seconds"
@@ -732,7 +744,9 @@ async fn main {
     fields["response_reorder"] = Json::array(reordered)
     fields["browser_response_reorder"] = Json::array(browser_reordered)
   }
-  let path = if extended_random {
+  let path = if asymmetric {
+    ".tools/tc-asymmetric-loss.json"
+  } else if extended_random {
     ".tools/tc-bidirectional-\{window_seconds}s.json"
   } else if long_burst {
     ".tools/tc-multi-bidirectional-burst-\{burst_hold_ms / 1000}s.json"
