@@ -81,7 +81,8 @@ async fn report_followup(
       received is { "observed": { "initial": { "udp_hex": ri, .. },
         "delayed": { "at_ms": Number(rp, ..), "udp_hex": dp, .. },
         "goodbye": { "at_ms": Number(rg, ..), "udp_hex": dg, .. }, .. }, .. } &&
-      tp < tg && rg < rp && ti == ri && sp == dp && sg == dg else {
+      (if mode == "ptr-only" { tg < tp && rp - tp >= 250.0 } else { tp < tg }) &&
+      rg < rp && ti == ri && sp == dp && sg == dg else {
       fail("same-instance PTR/goodbye order or original bytes did not match")
     }
   } else {
@@ -120,7 +121,8 @@ async fn direct_trial(binary : String, run_dir : String, mode : String) -> Json 
   }
   let _ = command("ip", in_ns(tx, "tc", ["qdisc", "add", "dev", "mdadtx", "root", "handle", "1:", "prio"]))
   let delay = match mode {
-    "rescue" | "ptr-only" => "450ms"
+    "rescue" => "450ms"
+    "ptr-only" => "300ms"
     "late-full" => "1450ms"
     _ => "5000ms"
   }
@@ -182,8 +184,9 @@ async fn direct_trial(binary : String, run_dir : String, mode : String) -> Json 
     defer target.cancel()
     if mode == "ptr-only" {
       ready(stem + "-rx.resolved", rx_probe, stem + "-rx.log")
-      // Keep the separate record clear of the service's initial announcement burst.
-      @async.sleep(4200)
+      // Withdraw the full publication so Avahi has no SRV/TXT to add to the new PTR.
+      target.cancel()
+      ready(stem + "-tx.goodbye", tx_probe, stem + "-tx.log")
       delay_responses(tx, tx_ip)
       @fs.write_file(stem + "-tx.armed", "")
       let ptr_log = @process.redirect_to_file(stem + "-ptr-only.log")
@@ -191,10 +194,7 @@ async fn direct_trial(binary : String, run_dir : String, mode : String) -> Json 
         extra_env=env, stdout=ptr_log, stderr=ptr_log, no_wait=true)
       defer ptr.cancel()
       ready(stem + "-tx.delayed", tx_probe, stem + "-ptr-only.log")
-      stop_delay(tx)
-      ptr.cancel()
-      let _ = ptr.wait()
-      target.cancel()
+      return report_followup(tx, rx, tx_ip, mode, stem, target, tx_probe, rx_probe)
     }
     if followup {
       return report_followup(tx, rx, tx_ip, mode, stem, target, tx_probe, rx_probe)

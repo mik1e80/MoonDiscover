@@ -46,8 +46,11 @@ async fn avahi_withdrawal_tx(
         observed["delayed"] = avahi_packet_observation(packet, now)
         @fs.write_file(prefix + ".delayed", "")
       }
-    } else if observed.contains("delayed") && avahi_withdrawal_record(records) {
+    } else if !observed.contains("goodbye") && avahi_withdrawal_record(records) {
       observed["goodbye"] = avahi_packet_observation(packet, now)
+      @fs.write_file(prefix + ".goodbye", "")
+    }
+    if observed.contains("delayed") && observed.contains("goodbye") {
       return Json::object(observed)
     }
   }
