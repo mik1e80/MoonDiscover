@@ -1,0 +1,756 @@
+{
+  "date_beijing": "2026-11-29",
+  "platform": "Windows",
+  "dependency": "moonbitlang/async@0.22.6",
+  "scope": "Same-host IPv4 multicast. Sender-controlled omission and reordering, independently observed by a receiving socket.",
+  "runs": [
+    {
+      "interface": "physical Wi-Fi",
+      "zeroconf_version": "0.148.0",
+      "passed": true,
+      "trials": [
+        {
+          "mode": "plain",
+          "sender": {
+            "send_order": [
+              0
+            ],
+            "sent_ms": [
+              0
+            ],
+            "zeroconf": {
+              "known_ptr_ms": 62,
+              "unknown_ptr_ms": 62,
+              "first_ptr_ms": 62,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": null,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          }
+        },
+        {
+          "mode": "control",
+          "trial": 1,
+          "sender": {
+            "send_order": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "sent_ms": [
+              0,
+              31,
+              62,
+              78
+            ],
+            "zeroconf": {
+              "known_ptr_ms": null,
+              "unknown_ptr_ms": 203,
+              "first_ptr_ms": 203,
+              "known_ptr_omitted_with_unknown_observed": true,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          "observer": {
+            "receive_order": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "received_ms": [
+              0,
+              31,
+              62,
+              78
+            ]
+          }
+        },
+        {
+          "mode": "omitted",
+          "trial": 1,
+          "sender": {
+            "send_order": [
+              0,
+              1,
+              3
+            ],
+            "sent_ms": [
+              0,
+              31,
+              78
+            ],
+            "zeroconf": {
+              "known_ptr_ms": 125,
+              "unknown_ptr_ms": 125,
+              "first_ptr_ms": 125,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          "observer": {
+            "receive_order": [
+              0,
+              1,
+              3
+            ],
+            "received_ms": [
+              0,
+              31,
+              78
+            ]
+          }
+        },
+        {
+          "mode": "reordered",
+          "trial": 1,
+          "sender": {
+            "send_order": [
+              0,
+              1,
+              3,
+              2
+            ],
+            "sent_ms": [
+              0,
+              31,
+              78,
+              188
+            ],
+            "zeroconf": {
+              "known_ptr_ms": 125,
+              "unknown_ptr_ms": 125,
+              "first_ptr_ms": 125,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          "observer": {
+            "receive_order": [
+              0,
+              1,
+              3,
+              2
+            ],
+            "received_ms": [
+              0,
+              31,
+              78,
+              188
+            ]
+          }
+        },
+        {
+          "mode": "control",
+          "trial": 2,
+          "sender": {
+            "send_order": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "sent_ms": [
+              0,
+              31,
+              62,
+              78
+            ],
+            "zeroconf": {
+              "known_ptr_ms": null,
+              "unknown_ptr_ms": 156,
+              "first_ptr_ms": 156,
+              "known_ptr_omitted_with_unknown_observed": true,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          "observer": {
+            "receive_order": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "received_ms": [
+              0,
+              31,
+              62,
+              78
+            ]
+          }
+        },
+        {
+          "mode": "omitted",
+          "trial": 2,
+          "sender": {
+            "send_order": [
+              0,
+              1,
+              3
+            ],
+            "sent_ms": [
+              0,
+              31,
+              78
+            ],
+            "zeroconf": {
+              "known_ptr_ms": 156,
+              "unknown_ptr_ms": 156,
+              "first_ptr_ms": 156,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          "observer": {
+            "receive_order": [
+              0,
+              1,
+              3
+            ],
+            "received_ms": [
+              0,
+              31,
+              78
+            ]
+          }
+        },
+        {
+          "mode": "reordered",
+          "trial": 2,
+          "sender": {
+            "send_order": [
+              0,
+              1,
+              3,
+              2
+            ],
+            "sent_ms": [
+              16,
+              31,
+              78,
+              188
+            ],
+            "zeroconf": {
+              "known_ptr_ms": 156,
+              "unknown_ptr_ms": 156,
+              "first_ptr_ms": 156,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          "observer": {
+            "receive_order": [
+              0,
+              1,
+              3,
+              2
+            ],
+            "received_ms": [
+              0,
+              31,
+              78,
+              188
+            ]
+          }
+        },
+        {
+          "mode": "control",
+          "trial": 3,
+          "sender": {
+            "send_order": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "sent_ms": [
+              0,
+              47,
+              62,
+              78
+            ],
+            "zeroconf": {
+              "known_ptr_ms": null,
+              "unknown_ptr_ms": 172,
+              "first_ptr_ms": 172,
+              "known_ptr_omitted_with_unknown_observed": true,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          "observer": {
+            "receive_order": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "received_ms": [
+              0,
+              47,
+              62,
+              78
+            ]
+          }
+        },
+        {
+          "mode": "omitted",
+          "trial": 3,
+          "sender": {
+            "send_order": [
+              0,
+              1,
+              3
+            ],
+            "sent_ms": [
+              0,
+              31,
+              78
+            ],
+            "zeroconf": {
+              "known_ptr_ms": 219,
+              "unknown_ptr_ms": 219,
+              "first_ptr_ms": 219,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          "observer": {
+            "receive_order": [
+              0,
+              1,
+              3
+            ],
+            "received_ms": [
+              0,
+              31,
+              78
+            ]
+          }
+        },
+        {
+          "mode": "reordered",
+          "trial": 3,
+          "sender": {
+            "send_order": [
+              0,
+              1,
+              3,
+              2
+            ],
+            "sent_ms": [
+              0,
+              31,
+              78,
+              188
+            ],
+            "zeroconf": {
+              "known_ptr_ms": 188,
+              "unknown_ptr_ms": 188,
+              "first_ptr_ms": 188,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          "observer": {
+            "receive_order": [
+              0,
+              1,
+              3,
+              2
+            ],
+            "received_ms": [
+              0,
+              31,
+              78,
+              188
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "interface": "default virtual tunnel",
+      "zeroconf_version": "0.148.0",
+      "passed": true,
+      "trials": [
+        {
+          "mode": "plain",
+          "sender": {
+            "send_order": [
+              0
+            ],
+            "sent_ms": [
+              0
+            ],
+            "zeroconf": {
+              "known_ptr_ms": 94,
+              "unknown_ptr_ms": 94,
+              "first_ptr_ms": 94,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": null,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          }
+        },
+        {
+          "mode": "control",
+          "trial": 1,
+          "sender": {
+            "send_order": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "sent_ms": [
+              0,
+              32,
+              63,
+              78
+            ],
+            "zeroconf": {
+              "known_ptr_ms": null,
+              "unknown_ptr_ms": 188,
+              "first_ptr_ms": 188,
+              "known_ptr_omitted_with_unknown_observed": true,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          "observer": {
+            "receive_order": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "received_ms": [
+              0,
+              32,
+              63,
+              78
+            ]
+          }
+        },
+        {
+          "mode": "omitted",
+          "trial": 1,
+          "sender": {
+            "send_order": [
+              0,
+              1,
+              3
+            ],
+            "sent_ms": [
+              0,
+              31,
+              78
+            ],
+            "zeroconf": {
+              "known_ptr_ms": 187,
+              "unknown_ptr_ms": 187,
+              "first_ptr_ms": 187,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          "observer": {
+            "receive_order": [
+              0,
+              1,
+              3
+            ],
+            "received_ms": [
+              0,
+              31,
+              78
+            ]
+          }
+        },
+        {
+          "mode": "reordered",
+          "trial": 1,
+          "sender": {
+            "send_order": [
+              0,
+              1,
+              3,
+              2
+            ],
+            "sent_ms": [
+              0,
+              31,
+              78,
+              188
+            ],
+            "zeroconf": {
+              "known_ptr_ms": 203,
+              "unknown_ptr_ms": 203,
+              "first_ptr_ms": 203,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          "observer": {
+            "receive_order": [
+              0,
+              1,
+              3,
+              2
+            ],
+            "received_ms": [
+              0,
+              31,
+              78,
+              188
+            ]
+          }
+        },
+        {
+          "mode": "control",
+          "trial": 2,
+          "sender": {
+            "send_order": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "sent_ms": [
+              0,
+              31,
+              62,
+              78
+            ],
+            "zeroconf": {
+              "known_ptr_ms": null,
+              "unknown_ptr_ms": 156,
+              "first_ptr_ms": 156,
+              "known_ptr_omitted_with_unknown_observed": true,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          "observer": {
+            "receive_order": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "received_ms": [
+              0,
+              31,
+              62,
+              78
+            ]
+          }
+        },
+        {
+          "mode": "omitted",
+          "trial": 2,
+          "sender": {
+            "send_order": [
+              0,
+              1,
+              3
+            ],
+            "sent_ms": [
+              0,
+              31,
+              78
+            ],
+            "zeroconf": {
+              "known_ptr_ms": 172,
+              "unknown_ptr_ms": 172,
+              "first_ptr_ms": 172,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          "observer": {
+            "receive_order": [
+              0,
+              1,
+              3
+            ],
+            "received_ms": [
+              0,
+              31,
+              78
+            ]
+          }
+        },
+        {
+          "mode": "reordered",
+          "trial": 2,
+          "sender": {
+            "send_order": [
+              0,
+              1,
+              3,
+              2
+            ],
+            "sent_ms": [
+              0,
+              32,
+              79,
+              188
+            ],
+            "zeroconf": {
+              "known_ptr_ms": 141,
+              "unknown_ptr_ms": 141,
+              "first_ptr_ms": 141,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          "observer": {
+            "receive_order": [
+              0,
+              1,
+              3,
+              2
+            ],
+            "received_ms": [
+              0,
+              32,
+              79,
+              188
+            ]
+          }
+        },
+        {
+          "mode": "control",
+          "trial": 3,
+          "sender": {
+            "send_order": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "sent_ms": [
+              0,
+              31,
+              63,
+              78
+            ],
+            "zeroconf": {
+              "known_ptr_ms": null,
+              "unknown_ptr_ms": 203,
+              "first_ptr_ms": 203,
+              "known_ptr_omitted_with_unknown_observed": true,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          "observer": {
+            "receive_order": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "received_ms": [
+              0,
+              31,
+              63,
+              78
+            ]
+          }
+        },
+        {
+          "mode": "omitted",
+          "trial": 3,
+          "sender": {
+            "send_order": [
+              0,
+              1,
+              3
+            ],
+            "sent_ms": [
+              0,
+              31,
+              78
+            ],
+            "zeroconf": {
+              "known_ptr_ms": 141,
+              "unknown_ptr_ms": 141,
+              "first_ptr_ms": 141,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          "observer": {
+            "receive_order": [
+              0,
+              1,
+              3
+            ],
+            "received_ms": [
+              0,
+              31,
+              78
+            ]
+          }
+        },
+        {
+          "mode": "reordered",
+          "trial": 3,
+          "sender": {
+            "send_order": [
+              0,
+              1,
+              3,
+              2
+            ],
+            "sent_ms": [
+              0,
+              31,
+              94,
+              188
+            ],
+            "zeroconf": {
+              "known_ptr_ms": 156,
+              "unknown_ptr_ms": 156,
+              "first_ptr_ms": 156,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          "observer": {
+            "receive_order": [
+              0,
+              1,
+              3,
+              2
+            ],
+            "received_ms": [
+              0,
+              31,
+              94,
+              188
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

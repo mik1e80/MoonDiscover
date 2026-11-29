@@ -1,0 +1,82 @@
+----
+import {
+  "moonbitlang/async@0.22.6",
+  "moonbitlang/async@0.22.6/fs",
+  "moonbitlang/async@0.22.6/process",
+  "moonbitlang/async@0.22.6/shell",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+}
+----
+
+let test_dir = "_build/native/debug/build/tests/"
+let probe : String = test_dir + "tc_interop/tc_interop.exe"
+
+async fn command(program : String, args : Array[String]) -> String {
+  let result = @shell.Cmd(program, args).output(timeout_ms=10000)
+  result.check()
+  result.stdout().trim().to_owned()
+}
+
+async fn await_ready(path : String, process : @process.Process) -> Unit {
+  for _ in 0..<300 {
+    guard process.try_wait() is None else { fail("test process exited before " + path) }
+    if @fs.exists(path) { return }
+    @async.sleep(20)
+  }
+  fail("test process did not create " + path)
+}
+
+async fn main {
+  let args = @env.args()
+  guard args.length() == 2 || args.length() == 3 else { fail("usage: windows-tc-faults.mbtx <zeroconf-python> [active-ipv4]") }
+  let ip = if args.length() == 3 { args[2] } else {
+    let route = @json.parse(command(test_dir + "native_ttl/native_ttl.exe", ["--interface"]))
+    guard route is { "interface_ipv4": String(ip), .. } else { fail("no active IPv4 route") }
+    ip
+  }
+  let work = @fs.tmpdir(prefix="moondiscover-tc-")
+  let trials : Array[Json] = []
+  @async.with_task_group(group => {
+    let ready = work + "/publisher-ready"
+    let log = @process.redirect_to_file(work + "/publisher.log")
+    let publisher = @process.spawn(group, args[1], ["tests/interop/tc_publisher.py", ip, ready], stdout=log, stderr=log, no_wait=true)
+    defer publisher.cancel()
+    await_ready(ready, publisher)
+    @async.sleep(2300)
+    let base = @json.parse(command(probe, ["--link-baseline", ip, ip]))
+    guard base is { "zeroconf": { "unknown_ptr_ms": Number(_), "known_ptr_ms": Number(_), .. }, .. } else { fail("plain QM did not receive both PTRs") }
+    trials.push(Json::object({"mode": Json("plain"), "sender": base}))
+    for trial in 1..=3 {
+      for (mode, flag, expected) in [
+        ("control", "--link-send", [0, 1, 2, 3]),
+        ("omitted", "--omit-continuation", [0, 1, 3]),
+        ("reordered", "--delay-continuation", [0, 1, 3, 2]),
+      ] {
+        let stem = work + "/" + trial.to_string() + "-" + mode
+        let monitor_ready = stem + ".ready"
+        let reports = @process.redirect_to_file(stem + ".json")
+        let monitor = @process.spawn(group, probe, ["--link-receive", ip, ip, monitor_ready], stdout=reports, no_wait=true)
+        await_ready(monitor_ready, monitor)
+        let sender = @json.parse(command(probe, [flag, ip, ip]))
+        guard monitor.wait() == 0 else { fail("TC monitor failed: " + mode) }
+        let observer = @json.parse(@fs.read_file(stem + ".json").text())
+        guard sender is { "send_order": order, "zeroconf": { "unknown_ptr_ms": Number(_), .. }, .. } &&
+          order == Json(expected) && observer is { "receive_order": received, .. } && received == Json(expected) else {
+          fail(mode + " did not deliver the expected query sequence and missing PTR: " + sender.stringify() + " " + observer.stringify())
+        }
+        trials.push(Json::object({"mode": Json(mode), "trial": Json(trial), "sender": sender, "observer": observer}))
+      }
+    }
+    guard publisher.try_wait() is None else { fail("responder exited during the experiment") }
+  })
+  let report = Json::object({
+    "scenario": Json("same-host Windows IPv4 multicast with sender-controlled TC continuation faults"),
+    "zeroconf_version": Json(command(args[1], ["-c", "from importlib.metadata import version; print(version('zeroconf'))"])),
+    "passed": Json(true),
+    "trials": Json::array(trials),
+  })
+  @fs.mkdir(".tools", allow_exist=true)
+  @fs.write_file(".tools/windows-tc-faults.json", report.stringify(indent=2) + "\n")
+  println(report.stringify())
+}

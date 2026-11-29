@@ -157,6 +157,18 @@ async fn main {
     link_retry(args[2], args[3])
     return
   }
+  if args.length() == 4 &&
+    args.get(1) is Some("--omit-continuation" | "--delay-continuation") {
+    link_send(
+      args[2],
+      args[3],
+      false,
+      [],
+      omit_continuation=args[1] == "--omit-continuation",
+      delay_continuation=args[1] == "--delay-continuation",
+    )
+    return
+  }
   if args.get(1) is Some("--link-send" | "--link-baseline") &&
     (args.length() == 4 || (args.length() >= 8 && args.length() <= 19)) {
     link_send(

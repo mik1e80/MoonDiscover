@@ -62,6 +62,8 @@ async fn link_send(
   peer : String,
   plain : Bool,
   additional : Array[String],
+  omit_continuation~ : Bool = false,
+  delay_continuation~ : Bool = false,
 ) -> Unit {
   let (service, names, burst, competitors) = link_fixture()
   let peer_ip = extended_address(peer)
@@ -78,6 +80,15 @@ async fn link_send(
   }
   let timeline = if plain {
     [(0, 0, @wire.qm_query(service, 12), 0L)]
+  } else if omit_continuation {
+    [(0, 0, burst[0], 0L), (1, 0, burst[1], 25L), (3, 0, burst[3], 75L)]
+  } else if delay_continuation {
+    [
+      (0, 0, burst[0], 0L),
+      (1, 0, burst[1], 25L),
+      (3, 0, burst[3], 75L),
+      (2, 0, burst[2], 175L),
+    ]
   } else {
     link_schedule(burst, competitors, additional.length())
   }

@@ -474,7 +474,18 @@ A 三轮分别在 34ms、34ms、20ms 观察到 Avahi 回包，均早于末包。
 
 另用相同的隔离链路和 python-zeroconf 验证单 Browser 的长时查询恢复。自首包起，查询方向 100% 丢弃至少 1930 秒，响应方向畅通。两轮均丢弃 11 次查询，随后 Browser 在 2047.097 秒、2047.087 秒自动发出下一份 QM，并在 2047.153 秒、2047.173 秒完成解析。独立对端每轮只收到开放后这一份查询。[两轮受控中断数据](evidence/linux-tc-browser-1930s-query-outage-20261129.json)
 
-独立随机样本中 960 秒后的完整解析、1920 秒后的双向随机故障恢复、其他并发规模和相关丢包模型、两台物理设备，以及 Windows 与 Bonjour 的同类 TC 链路故障实验仍待验证。长期实网及发布版资源观察见[验收记录](release-acceptance-0.3.0.md)。
+### Windows 同机 TC 续包遗漏与乱序
+
+2026-11-29（北京时间），以 zeroconf 0.148.0 为独立响应器，在物理 Wi‑Fi 和默认虚拟隧道上各完成一次普通 QM 对照，以及三轮完整发送、三轮略过携带目标已知 PTR 的续包、三轮把该续包放在末包之后发送。每轮由另一个套接字验证实际收到的序列。两种接口均在九轮收到未知 PTR。完整发送的六轮均省略已知 PTR，略过和乱序的十二轮均返回两条 PTR。物理 Wi‑Fi 上各轮首条目标 PTR 在 125–219 ms 到达。故障由测试发送端控制，实测路径为同机 IPv4 组播，Windows 内核队列丢包和跨设备乱序待测。[逐轮数据](evidence/windows-tc-continuation-20261129.json)
+
+在 Windows 构建探针后，将测试网卡的 IPv4 地址存入 PowerShell 变量 `$testIPv4`，运行以下命令。
+
+```powershell
+moon build tests/tc_interop tests/native_ttl --target native --frozen
+moon run scripts/windows-tc-faults.mbtx -- .venv/Scripts/python.exe $testIPv4
+```
+
+独立随机样本中 960 秒后的完整解析、1920 秒后的双向随机故障恢复、其他并发规模和相关丢包模型、两台物理设备，以及 Bonjour 的同类 TC 链路故障实验仍待验证。长期实网及发布版资源观察见[验收记录](release-acceptance-0.3.0.md)。
 
 复现使用仓库固定 MoonBit 工具链、正在运行的 Avahi daemon、avahi-publish-service 和已安装 tests/interop/requirements.txt 的 Python。脚本会探测主 IPv4，命令中的附加地址需预先配置在同一测试接口上。以下地址为专用 CI 示例。报告位于 `.tools/tc-interop.json`。传入四至十二个附加地址分别运行五至十三查询器，传入三个运行四查询器和续包顺序实验，传入两个运行连续 TC 与三查询器实验，传入一个运行双查询器与首包复测。
 
