@@ -24,6 +24,10 @@ Independent test tools (not production runtime dependencies; no source copied):
 - Avahi 0.8 daemon: independent Linux interoperability counterpart, installed
   from Ubuntu packages in an ephemeral runner, not vendored or linked here.
   Its separately distributed source and licensing: https://github.com/avahi/avahi
+- Apple mDNSResponderPosix: independent Bonjour test responder built in runner
+  scratch from Git commit d4658af3f5f291311c6aee4210aa6d39bda82bbe.
+  The upstream Apache-2.0 POSIX responder is neither copied into MoonDiscover
+  nor included in its artifacts. https://github.com/apple-oss-distributions/mDNSResponder
 
 fixtures/ contains responses from our own synthetic test service. See
 fixtures/README.md for packet provenance and hashes.

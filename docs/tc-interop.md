@@ -485,7 +485,13 @@ moon build tests/tc_interop tests/native_ttl --target native --frozen
 moon run scripts/windows-tc-faults.mbtx -- .venv/Scripts/python.exe $testIPv4
 ```
 
-独立随机样本中 960 秒后的完整解析、1920 秒后的双向随机故障恢复、其他并发规模和相关丢包模型、两台物理设备，以及 Bonjour 的同类 TC 链路故障实验仍待验证。长期实网及发布版资源观察见[验收记录](release-acceptance-0.3.0.md)。
+### Apple Bonjour POSIX 的隔离链路实测
+
+2026-11-29（北京时间），在 Linux CI 的两个隔离网络命名空间间，以 [Apple mDNSResponderPosix](https://github.com/apple-oss-distributions/mDNSResponder/tree/d4658af3f5f291311c6aee4210aa6d39bda82bbe) 发布两条服务。生产 CLI 在 IPv4 组播下完整解析两条服务，对应端口 18423 和 18424，收到了 TXT 属性和发布端 IPv4 地址。TC 实验前后的普通 QM 分别在 122 ms 和 107 ms 收到两条 PTR。
+
+独立接收探针逐次核对 TC 包到达顺序。完整、发送端略过和发送顺序反转各三轮，九轮均在 404–499 ms 收到未知 PTR。完整和乱序六轮省略已知 PTR，略过三轮均返回两条。首次无场景间静默期的尝试有一轮未见 PTR；正式试验每轮前留出 1100 ms，完整记录对照和样本。测试限定 Apple POSIX 响应器、Linux 隔离 veth 和指定报文；macOS、Windows 安装版 Bonjour 与两台实体设备仍需专项验证。[逐轮数据](evidence/linux-apple-bonjour-interop-20261129.json)
+
+独立随机样本中 960 秒后的完整解析、1920 秒后的双向随机故障恢复、其他并发规模和相关丢包模型、Windows 内核链路故障及两台物理设备仍待验证。长期实网及发布版资源观察见[验收记录](release-acceptance-0.3.0.md)。
 
 复现使用仓库固定 MoonBit 工具链、正在运行的 Avahi daemon、avahi-publish-service 和已安装 tests/interop/requirements.txt 的 Python。脚本会探测主 IPv4，命令中的附加地址需预先配置在同一测试接口上。以下地址为专用 CI 示例。报告位于 `.tools/tc-interop.json`。传入四至十二个附加地址分别运行五至十三查询器，传入三个运行四查询器和续包顺序实验，传入两个运行连续 TC 与三查询器实验，传入一个运行双查询器与首包复测。
 

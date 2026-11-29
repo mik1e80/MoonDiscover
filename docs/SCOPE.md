@@ -41,7 +41,8 @@ Supported = 所列子项已实现且有对应验证；Partial = 有限行为或�
 | 三目标变异、组合容量与 Replay 总量/进程预算 | Supported（所列测试范围） | Wire/Cache/Engine、有界最小化、有限覆盖率观察、独立进程限制；非覆盖引导 fuzz 或安全审计 |
 | 高频输入、压力查询轮换与版本化视图 | Supported（稳定集合） | 实时全局/来源/核心令牌桶；每秒轮换容量窗口；异步旧事件按 epoch/sequence 丢弃。任意持续变化无无条件公平延迟保证 |
 | 同机双 Browser 资源观察 | Partial | 0.3.0 满 1 小时关闭后，两只随 Browser 打开的 `File` 句柄均释放，进程仍比预热多两对 `Thread` / `Event`。50 轮启停的后 25 轮总数稳定。[证据](release-acceptance-0.3.0.md#2026-11-26-windows-句柄复核) |
-| 第二物理设备、Bonjour、6 小时或多主机实网压力 | Untested | 不用同机/同 VM/核心资源循环替代 |
+| Apple Bonjour POSIX 响应器 | Partial | Linux 隔离链路验证两实例完整解析及三组 TC 场景。[证据](tc-interop.md#apple-bonjour-posix-的隔离链路实测) |
+| 第二物理设备、macOS 与 Windows 安装版 Bonjour、6 小时或多主机实网压力 | Untested | 需相应平台和真实链路 |
 | 受限 NSEC 解码、负缓存与同机实时恢复 | Supported（0.3.0） | 仅限 RFC 6762 的窗口 0 与项目接收范围。扩展窗口、DNSSEC 和跨设备场景分别看 [否定响应证据](negative-response.md) |
 | RFC 6762 §7.3 跨查询器重复问题抑制 | Partial | 同 scope 单问题 IN QM 的普通任务可短暂延期一次，要求 Known-Answer 子集。刷新、TC 及多问题不参与，待补跨物理设备验证 |
 | IPv6 组播、发布者、跨子网反射 | Unsupported | 不属于本期查询端角色 |
@@ -69,7 +70,7 @@ Native Browser 仅接纳源端口 5353、目标组播地址 `224.0.0.251`、所�
 
 ## 暂未实现或未验证
 
-未实现发布者、自动重命名、IPv6 组播、跨子网/反射器、后台守护进程、自动枚举所有类型、接口自动切换。Bonjour、第二设备、6 小时或多主机实网压力仍待验证。NSEC 是 0.3.0 查询端必要整改项，当前实现与验收分别记录，不以范围排除代替完成。
+未实现发布者、自动重命名、IPv6 组播、跨子网/反射器、后台守护进程、自动枚举所有类型、接口自动切换。macOS 与 Windows 安装版 Bonjour、第二设备、6 小时或多主机实网压力仍待验证。NSEC 是 0.3.0 查询端必要整改项，当前实现与验收分别记录，不以范围排除代替完成。
 
 当前 DNS-SD 缓存把 PTR 当作共享成员关系处理并忽略其 flush 位；不提供反向 PTR 唯一 RRSet 的刷新语义。多包 Known-Answer 不解决同一主机上多个独立 mDNS 实现之间的协调问题；一般 Avahi 闭环也不证明该扩展的完整互操作性。
 
