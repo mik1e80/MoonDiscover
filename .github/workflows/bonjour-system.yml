@@ -1,0 +1,37 @@
+name: macOS system Bonjour interoperability
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/bonjour-system.yml
+      - tests/bonjour_system/**
+permissions:
+  contents: read
+jobs:
+  macos-bonjour:
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install pinned MoonBit
+        run: |
+          version=$(python3 -c 'import json; print(json.load(open("toolchain.json"))["release"])')
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash -s -- "$version"
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+      - name: Build the portable Engine and fixture receiver
+        run: |
+          moon update
+          moon build tests/bonjour_system --target native
+      - name: Resolve an advertisement from the system Bonjour service
+        run: |
+          set -o pipefail
+          device=$(route -n get default | awk '/interface:/ {print $2}')
+          ip=$(ipconfig getifaddr "$device")
+          mkdir -p .tools
+          _build/native/debug/build/tests/bonjour_system/bonjour_system.exe "$ip" /usr/bin/dns-sd | tee .tools/macos-bonjour.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-bonjour
+          path: .tools/macos-bonjour.json
+          include-hidden-files: true
