@@ -51,7 +51,7 @@ async fn main {
   let _ = run("ip", ["-n", browser_ns, "link", "add", "mdbrowse", "type", "veth", "peer", "name", "mdapple", "netns", publisher_ns])
   setup(browser_ns, "mdbrowse", browser_ip)
   setup(publisher_ns, "mdapple", publisher_ip)
-  let (resolved, baseline, trials) = @async.with_task_group(group => {
+  let (resolved, baseline, trials, final_baseline) = @async.with_task_group(group => {
     let log = @process.redirect_to_file(publisher_log)
     let child = @process.spawn(group, "ip", ["netns", "exec", publisher_ns, responder, "-v", "1", "-f", fixture],
       stdout=log, stderr=log, no_wait=true)
@@ -82,16 +82,37 @@ async fn main {
         ("omitted", "--omit-continuation", [0, 1, 3]),
         ("reordered", "--delay-continuation", [0, 1, 3, 2]),
       ] {
-        let observed = trace(flag)
-        guard observed is { "send_order": order, "sent_ms": times, "zeroconf": { "unknown_ptr_ms": Number(_), .. } as answer, .. } &&
-          order == Json(expected) else {
-          fail("Apple responder did not return the missing PTR: " + observed.stringify())
+        @async.sleep(1100)
+        let stem = scratch + "/" + trial.to_string() + "-" + mode
+        let ready = stem + ".ready"
+        let monitor_log = @process.redirect_to_file(stem + ".json")
+        let monitor = @process.spawn(group, "ip", [
+          "netns", "exec", publisher_ns, tc_probe, "--link-receive", publisher_ip, browser_ip, ready,
+        ], stdout=monitor_log, no_wait=true)
+        for _ in 0..<150 {
+          if @fs.exists(ready) { break }
+          guard monitor.try_wait() is None else { fail("TC monitor exited before listening") }
+          @async.sleep(10)
         }
-        trials.push(Json::object({"trial": Json(trial), "mode": Json(mode), "send_order": order, "sent_ms": times, "answer": answer}))
+        guard @fs.exists(ready) else { fail("TC monitor is not ready") }
+        let observed = trace(flag)
+        guard monitor.wait() == 0 else { fail("TC monitor failed") }
+        let received = @fs.read_file(stem + ".json").json()
+        guard observed is { "send_order": order, "sent_ms": times, "zeroconf": answer, .. } && order == Json(expected) &&
+          received is { "receive_order": receive_order, .. } && receive_order == Json(expected) else {
+          fail("TC query sequence did not match: " + observed.stringify() + " " + received.stringify())
+        }
+        trials.push(Json::object({"trial": Json(trial), "mode": Json(mode), "send_order": order, "sent_ms": times,
+          "peer": received, "answer": answer}))
       }
     }
+    @async.sleep(1100)
+    let final_baseline = trace("--link-baseline")
+    guard final_baseline is { "zeroconf": { "known_ptr_ms": Number(_), "unknown_ptr_ms": Number(_), .. }, .. } else {
+      fail("ordinary QM after TC tests did not return both PTRs: " + final_baseline.stringify())
+    }
     guard child.try_wait() is None else { fail(@fs.read_file(publisher_log).text()) }
-    (snapshots, baseline, trials)
+    (snapshots, baseline, trials, final_baseline)
   })
   let report = Json::object({
     "passed": Json(true),
@@ -100,6 +121,7 @@ async fn main {
     "moondiscover_source_commit": Json(run("git", ["rev-parse", "HEAD"]).trim().to_owned()),
     "resolved": Json::array(resolved),
     "baseline": baseline,
+    "final_baseline": final_baseline,
     "trials": Json::array(trials),
   })
   @fs.mkdir(".tools", allow_exist=true)
