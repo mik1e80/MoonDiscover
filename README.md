@@ -88,6 +88,8 @@ moon add mik1e80/dnssd@0.3.0
 
 已发布的 0.3.0 使用 `moonbitlang/async@0.22.5`，当前 `main` 使用 `0.22.6`。消费工程若直接导入 async 包，应将它作为自己的依赖声明。精确公共 API 见 [根包接口](pkg.generated.mbti)、[Engine 接口](src/engine/pkg.generated.mbti)和 [Native 接口](src/native/pkg.generated.mbti)；main 的接口文件描述开发源码。
 
+如果 Windows 构建已发布的 0.3.0 时出现 `EINVAL` 重复定义警告，在消费工程中执行 `moon add moonbitlang/async@0.22.6`，并用 `moon tree` 确认两条依赖路径都选择 0.22.6。独立工程已复核 Native 构建与 NSEC 到期后的查询恢复。[验收记录](docs/release-acceptance-0.3.0.md#2026-11-29-注册表依赖兼容复核)
+
 ### 获取开发源码
 
 ```text
@@ -390,9 +392,9 @@ main 自定义 `query_packets` 包预算时数量上限为 `max_packets * 256 - 
 | Windows Native | 同机独立 python-zeroconf 发布者；发现、动态端口 HTTP、TXT 更新、goodbye、取消和回放 | 不等于第二设备互通 |
 | Linux Native / main | 同 Ubuntu VM 的 Avahi 守护进程，八项真实 IPv4 组播闭环 | 不回填为 0.1.0 Linux 包验收；不等于跨设备 |
 | JS 核心/离线浏览器 | 核心冒烟、独立消费、回放和页面回调 | 不等于浏览器实时局域网扫描 |
-| 其他环境 | 部分核心用例曾在 Wasm/Native 运行，详见验证记录 | 没有全后端验收，不承诺 macOS/Bonjour 或所有设备兼容 |
+| 其他环境 | 部分核心用例曾在 Wasm/Native 运行，详见验证记录 | macOS 实测系统 Bonjour 公告与 Engine 兼容，Native Browser 尚未适配 |
 
-已发布 0.3.0 在同机 IPv4 组播验证了 NSEC 到期后恢复查询。双 Browser 的 1 小时同机复跑中，两只随 Browser 打开的文件句柄均释放。进程仍保留两对线程与事件句柄，50 轮启停的后 25 轮计数稳定。Apple Bonjour POSIX 已在 Linux 隔离链路实测浏览、解析和 TC，macOS 与 Windows 安装版 Bonjour、第二设备、6 小时和多主机压力仍待验证。[Bonjour 实测](docs/tc-interop.md#apple-bonjour-posix-的隔离链路实测)。[实测](docs/release-acceptance-0.3.0.md#2026-11-26-windows-句柄复核)。子类型与多包 Known-Answer 已有专项核心验收；Known-Answer 还通过独立测试解析器检查 Engine 实际生成的完整报文，另有 Linux UDP 与 Avahi 子类型专项证据。专项范围与原始报告见[专题验证](docs/specialized-interop.md)。50/200/500 个合成服务已有三轮单机性能观察，数据范围见[报告](docs/performance.md)，不构成通用性能或峰值资源保证。
+已发布 0.3.0 在同机 IPv4 组播验证了 NSEC 到期后恢复查询。双 Browser 的 1 小时同机复跑中，两只随 Browser 打开的文件句柄均释放。进程仍保留两对线程与事件句柄，50 轮启停的后 25 轮计数稳定。Apple Bonjour POSIX 已在 Linux 隔离链路实测浏览、解析和 TC，macOS 系统 Bonjour 的 IPv4 公告也已由 Engine 完整解析。macOS Native Browser、Windows 安装版 Bonjour、第二设备、6 小时和多主机压力仍待验证。[Bonjour 实测](docs/tc-interop.md#macos-系统-bonjour-的-ipv4-公告)。[实测](docs/release-acceptance-0.3.0.md#2026-11-26-windows-句柄复核)。子类型与多包 Known-Answer 已有专项核心验收；Known-Answer 还通过独立测试解析器检查 Engine 实际生成的完整报文，另有 Linux UDP 与 Avahi 子类型专项证据。专项范围与原始报告见[专题验证](docs/specialized-interop.md)。50/200/500 个合成服务已有三轮单机性能观察，数据范围见[报告](docs/performance.md)，不构成通用性能或峰值资源保证。
 
 ## 常见问题
 

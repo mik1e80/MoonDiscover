@@ -23,7 +23,7 @@
 | [RFC 8553 §3.1](https://www.rfc-editor.org/rfc/rfc8553.html#section-3.1)：SRV `_Proto` 下划线注册模板 | Partial；engine/engine.mbt 的类型校验、subtype_test | 该 RFC 更新下划线命名与 IANA 注册说明，并非设备冲突处理协议；本库限 `_tcp`/`_udp`，不实现注册表查询，也不替应用注册新名称 |
 | [RFC 6763 §15](https://www.rfc-editor.org/rfc/rfc6763.html#section-15)：安全考虑 | Partial；[安全模型](security-model.md) | 发现不等于认证；来源策略不约束广告端点，不防同链路伪造；应用认证是独立责任 |
 
-工程限制（9000 字节、256 个问题/RR、缓存/事件/回放总量）属于实现预算，不是 RFC 对所有实现统一规定。DNS TCP、通用单播 DNS、发布者和跨子网反射不在当前支持范围。验收范围限定于支持矩阵列出的平台、RFC 子集和实测场景。macOS 和 Windows 安装版 Bonjour 及第二物理设备仍待验证。
+工程限制（9000 字节、256 个问题/RR、缓存/事件/回放总量）属于实现预算，不是 RFC 对所有实现统一规定。DNS TCP、通用单播 DNS、发布者和跨子网反射不在当前支持范围。验收范围限定于支持矩阵列出的平台、RFC 子集和实测场景。macOS Native Browser 和 Windows 安装版 Bonjour 及第二物理设备仍待验证。
 
 ## 0.3.0-dev 整改增量（2026-11-18）
 

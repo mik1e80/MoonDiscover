@@ -17,6 +17,10 @@
 
 上述注册表核心验证使用注入时钟。
 
+### 2026-11-29 注册表依赖兼容复核
+
+重新创建无源码映射的独立消费工程，仍安装 `mik1e80/dnssd@0.3.0`，再把消费工程的 async 依赖声明为 `moonbitlang/async@0.22.6`。`moon tree` 显示消费工程与 MoonDiscover 均选中 0.22.6。Windows Native 消费入口重新构建成功，构建输出没有 `C4005`。JS 原样通过 NSEC 验证，在 2000 ms 到期前抑制 AAAA 并在 2120 ms 恢复查询。此次复核没有重新发布任何归档。
+
 ## 2026-11-26 注册表 Native 同机验收
 
 在新建的仓库外工程固定依赖 `mik1e80/dnssd@0.3.0`，无 `moon.work` 源码映射。安装的 341 个文件逐一与已发布归档核对。Windows 同机的受控响应带有 1 秒 TTL 的 Additional NSEC。生产 Browser 接纳否定证据后，独立解码器在发包后 1125ms 观测到恢复的 AAAA 问题，并确认此时否定状态已失效。测试端随后发出正向 AAAA，Browser 的快照接纳了该地址。第一次在受限执行环境下未在 4.5 秒窗口完成。以本机网络权限新建独立工程重跑后通过。
@@ -111,7 +115,7 @@ RFC 6762 §7.3 受限路径新增跨 scope、子集、TTL、TC、反复输入与
 
 2026-11-21 归档的连续 TC 专项及四查询器复测中，zeroconf 六次均从最后一个带 TC 的续包重新计时，432.569–499.668ms 后触发。Avahi 六次均在第一份续包之前回包。三查询器和四查询器各测三次，竞争查询器每次都在 A 的末包后收到两种响应器的所需 PTR。同机已观测主动省略续包、交换续包和末包提前三种行为。
 
-五至十三个查询器同机实验各三轮，每轮均收到各方共同缺少的 PTR。单个及五至十二个查询器在隔离 veth 上分别完成无损、指定续包丢包和乱序实验，各场景三轮。单查询器无损时 zeroconf 均省略目标已知 PTR，丢包和乱序时均返回。五至十二查询器的三种场景中，每个套接字都收到两条目标 PTR。后续 16 查询器隔离链路九轮均收到两条目标 PTR。Avahi 的 TC 续包定向丢失、乱序和对照各三轮均返回共同缺少的 PTR。Windows 同机 TC 补测见下文。Apple Bonjour POSIX 隔离链路补测见下文。Windows 内核链路故障、macOS 和 Windows 安装版 Bonjour 及跨设备仍待验证。[实验及数据](tc-interop.md)
+五至十三个查询器同机实验各三轮，每轮均收到各方共同缺少的 PTR。单个及五至十二个查询器在隔离 veth 上分别完成无损、指定续包丢包和乱序实验，各场景三轮。单查询器无损时 zeroconf 均省略目标已知 PTR，丢包和乱序时均返回。五至十二查询器的三种场景中，每个套接字都收到两条目标 PTR。后续 16 查询器隔离链路九轮均收到两条目标 PTR。Avahi 的 TC 续包定向丢失、乱序和对照各三轮均返回共同缺少的 PTR。Windows 同机 TC 补测见下文。Apple Bonjour POSIX 隔离链路补测见下文。Windows 内核链路故障、macOS Native Browser 和 Windows 安装版 Bonjour 及跨设备仍待验证。[实验及数据](tc-interop.md)
 
 单查询器响应方向实验中，zeroconf 连续两次响应被内核丢弃，三轮六次均无目标 PTR 到达。解除丢包并重新查询后，三轮均收到两条 PTR。固定 125ms 延迟的三轮也均收到两条 PTR。生产 Browser 在连续两次响应被丢弃后六轮均自动发出第三次查询并解析两个实例。50% 随机响应丢包实验的 18 次结果均与内核计数吻合。十二查询器的响应方向无损、定向丢包、恢复后重新查询和延迟各三轮，套接字收包与内核计数一致。十二个生产 Browser 在随机响应丢包的八轮均完整解析两实例，首份响应丢弃的六轮均观测到自动重发。受控响应报文乱序三轮均反转到达顺序且两条 PTR 可解码。生产 Browser 在 PTR 先到和 SRV、TXT、IPv4 地址先到的三轮对照中均从两份正向响应聚合出同一完整实例。仓库源码也在 Windows 同机组播通过受控乱序叠加 SRV 到期、PTR goodbye 的各三轮。Avahi 0.8 的实际记录经过重新分包后，在 Linux 隔离 veth 上通过乱序叠加 SRV 到期和 PTR goodbye 各三轮。后续由 Avahi 守护进程实时发送原封包，隔离链路上观测到最后一份正向 SRV 收到 120000 ms 后到期，以及另一个实例的迟到正向响应进入宽限时，目标 PTR 仍在 goodbye 后 1005 ms 移除。[原封包实测](tc-interop.md#avahi-守护进程原封包的实时乱序与生命周期)。[实测报告](tc-interop.md#响应方向丢包恢复和延迟) · [乱序生命周期](tc-interop.md#乱序叠加-srv-到期和-ptr-goodbye)
 
@@ -129,4 +133,6 @@ Linux 隔离链路追加验证了 Avahi 原封包中同一实例的迟到正向 
 
 Apple 官方开源 Bonjour POSIX 响应器在 Linux 隔离链路上发布的两条服务均由生产 CLI 完整解析，TC 对照、遗漏与乱序各三轮均收到未知 PTR。另核对了实际到达顺序和普通 QM 前后对照。[Apple Bonjour POSIX 实测](tc-interop.md#apple-bonjour-posix-的隔离链路实测)
 
-第二台物理设备、macOS 和 Windows 安装版 Bonjour、Windows 内核链路故障、多个小时级运行周期中的句柄趋势、多主机局域网压力和上文列出的组合与恢复场景仍待验证。
+macOS 系统 Bonjour 发布的 IPv4 组播公告也在 macOS 15 runner 接口上实收，交给生产协议 Engine 后得到完整实例。该轮验证覆盖协议解析，macOS Native Browser 实时接收和 TC 故障另行验证。[macOS 系统 Bonjour 实测](tc-interop.md#macos-系统-bonjour-的-ipv4-公告)
+
+第二台物理设备、macOS Native Browser 和 Windows 安装版 Bonjour、Windows 内核链路故障、多个小时级运行周期中的句柄趋势、多主机局域网压力和上文列出的组合与恢复场景仍待验证。

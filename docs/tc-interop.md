@@ -491,6 +491,10 @@ moon run scripts/windows-tc-faults.mbtx -- .venv/Scripts/python.exe $testIPv4
 
 独立接收探针逐次核对 TC 包到达顺序。完整、发送端略过和发送顺序反转各三轮，九轮均在 404–499 ms 收到未知 PTR。完整和乱序六轮省略已知 PTR，略过三轮均返回两条。首次无场景间静默期的尝试有一轮未见 PTR；正式试验每轮前留出 1100 ms，完整记录对照和样本。测试限定 Apple POSIX 响应器、Linux 隔离 veth 和指定报文；macOS、Windows 安装版 Bonjour 与两台实体设备仍需专项验证。[逐轮数据](evidence/linux-apple-bonjour-interop-20261129.json)
 
+### macOS 系统 Bonjour 的 IPv4 公告
+
+2026-11-29（北京时间），GitHub 的 macOS 15 runner 用系统 `dns-sd` 注册一条受控服务。在实际网络接口捕获 6 个同机出站 IPv4 组播包，其中 3 个是 mDNS 响应。将 UDP 原始负载交给生产协议 Engine 后，完整解析出端口 18425、TXT `fixture=moondiscover` 和 IPv4 地址。首次同机应用接收器的检查中，系统确认注册但探针未在窗口内获得完整快照。复测改用接口抓包。此证据覆盖 macOS 系统公告与可移植 Engine 的兼容性，macOS Native Browser 实时接收与 TC 故障仍待验证。[CI 与原始结果](https://github.com/mik1e80/MoonDiscover/actions/runs/46266875007) · [结构化观测](evidence/macos-system-bonjour-20261129.json)
+
 独立随机样本中 960 秒后的完整解析、1920 秒后的双向随机故障恢复、其他并发规模和相关丢包模型、Windows 内核链路故障及两台物理设备仍待验证。长期实网及发布版资源观察见[验收记录](release-acceptance-0.3.0.md)。
 
 复现使用仓库固定 MoonBit 工具链、正在运行的 Avahi daemon、avahi-publish-service 和已安装 tests/interop/requirements.txt 的 Python。脚本会探测主 IPv4，命令中的附加地址需预先配置在同一测试接口上。以下地址为专用 CI 示例。报告位于 `.tools/tc-interop.json`。传入四至十二个附加地址分别运行五至十三查询器，传入三个运行四查询器和续包顺序实验，传入两个运行连续 TC 与三查询器实验，传入一个运行双查询器与首包复测。

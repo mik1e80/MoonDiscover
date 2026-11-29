@@ -1,0 +1,26 @@
+{
+  "ci_job": "https://github.com/mik1e80/MoonDiscover/actions/runs/46266875007/job/141358714976",
+  "source_commit": "a586521",
+  "date_beijing": "2026-11-29",
+  "runner": "macos-15",
+  "publisher": "/usr/bin/dns-sd using the macOS system Bonjour service",
+  "capture": "IPv4 multicast from the runner's selected interface",
+  "passed": true,
+  "source_port": 5353,
+  "captured_frames": 6,
+  "response_packets": 3,
+  "service": {
+    "type": "_md-system._tcp.local.",
+    "instance": "MoonDiscover-System-Bonjour._md-system._tcp.local.",
+    "complete": true,
+    "port": 18425,
+    "txt_entries_hex": [
+      "666978747572653d6d6f6f6e646973636f766572"
+    ],
+    "address_families": [
+      "IPv4",
+      "IPv6"
+    ],
+    "missing": []
+  }
+}
