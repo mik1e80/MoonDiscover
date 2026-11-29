@@ -28,7 +28,7 @@ jobs:
           curl -fsSL "https://codeload.github.com/apple-oss-distributions/mDNSResponder/tar.gz/$APPLE_SOURCE" |
             tar -xz -C "$upstream" --strip-components=1
           make -C "$upstream/mDNSPosix" os=linux tls=no setup
-          make -C "$upstream/mDNSPosix" os=linux tls=no -j2 SAResponder
+          make -C "$upstream/mDNSPosix" os=linux tls=no CFLAGS=-std=gnu17 -j2 SAResponder
       - name: Build and run isolated browse, resolve and TC probes
         run: |
           moon update
