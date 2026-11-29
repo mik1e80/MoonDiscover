@@ -1,0 +1,42 @@
+name: Apple Bonjour POSIX interoperability
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/bonjour-interop.yml
+      - scripts/bonjour-interop.mbtx
+permissions:
+  contents: read
+jobs:
+  isolated-bonjour:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      APPLE_SOURCE: d4658af3f5f291311c6aee4210aa6d39bda82bbe
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install fixed MoonBit
+        run: |
+          version=$(python3 -c 'import json; print(json.load(open("toolchain.json"))["release"])')
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash -s -- "$version"
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+      - name: Build the independent Apple POSIX responder in runner scratch
+        run: |
+          upstream="$RUNNER_TEMP/apple-mdns"
+          mkdir -p "$upstream"
+          curl -fsSL "https://codeload.github.com/apple-oss-distributions/mDNSResponder/tar.gz/$APPLE_SOURCE" |
+            tar -xz -C "$upstream" --strip-components=1
+          make -C "$upstream/mDNSPosix" os=linux tls=no setup
+          make -C "$upstream/mDNSPosix" os=linux tls=no -j2 SAResponder
+      - name: Build and run isolated browse, resolve and TC probes
+        run: |
+          moon update
+          moon build cmd/moondiscover tests/tc_interop --target native
+          sudo --preserve-env=HOME,PATH "$HOME/.moon/bin/moon" run scripts/bonjour-interop.mbtx -- "$RUNNER_TEMP/apple-mdns/mDNSPosix/build/prod/mDNSResponderPosix" "$APPLE_SOURCE"
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: apple-bonjour-interop
+          path: .tools/bonjour-interop.json
+          include-hidden-files: true

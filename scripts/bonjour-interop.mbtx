@@ -1,0 +1,108 @@
+----
+import {
+  "moonbitlang/async@0.22.6",
+  "moonbitlang/async@0.22.6/fs",
+  "moonbitlang/async@0.22.6/process",
+  "moonbitlang/async@0.22.6/shell",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+}
+----
+
+let browser_ns = "moondiscover-bonjour-browser"
+let publisher_ns = "moondiscover-bonjour-publisher"
+let browser_ip = "192.0.2.9"
+let publisher_ip = "192.0.2.10"
+let service = "_md-tcproof._tcp.local."
+let tc_probe = "_build/native/debug/build/tests/tc_interop/tc_interop.exe"
+let cli = "_build/native/debug/build/cmd/moondiscover/moondiscover.exe"
+
+async fn run(program : String, args : Array[String]) -> String {
+  let result = @shell.Cmd(program, args).output(timeout_ms=10000)
+  guard result.exit_code() == 0 else {
+    fail(program + " " + args.join(" ") + ": " + result.stderr())
+  }
+  result.stdout()
+}
+
+async fn setup(ns : String, device : String, ip : String) -> Unit {
+  let _ = run("ip", ["-n", ns, "link", "set", "lo", "up"])
+  let _ = run("ip", ["-n", ns, "addr", "add", ip + "/27", "dev", device])
+  let _ = run("ip", ["-n", ns, "link", "set", device, "up"])
+  let _ = run("ip", ["-n", ns, "route", "add", "224.0.0.251/32", "dev", device, "src", ip])
+}
+
+async fn trace(flag : String) -> Json {
+  @json.parse(run("ip", ["netns", "exec", browser_ns, tc_probe, flag, browser_ip, publisher_ip]))
+}
+
+async fn main {
+  let args = @env.args()
+  guard args.length() == 3 else { fail("usage: bonjour-interop.mbtx <Apple mDNSResponderPosix executable> <Apple source commit>") }
+  let responder = @fs.realpath(args[1])
+  let scratch = @fs.tmpdir(prefix="moondiscover-bonjour-")
+  let fixture = scratch + "/services.txt"
+  let publisher_log = scratch + "/publisher.log"
+  @fs.write_file(fixture, "zc-known\n_md-tcproof._tcp local.\n18423\nrole=known\n\nzc-unknown\n_md-tcproof._tcp local.\n18424\nrole=unknown\n\n")
+  let _ = run("ip", ["netns", "add", browser_ns])
+  defer @async.protect_from_cancel(() => ignore(run("ip", ["netns", "del", browser_ns])))
+  let _ = run("ip", ["netns", "add", publisher_ns])
+  defer @async.protect_from_cancel(() => ignore(run("ip", ["netns", "del", publisher_ns])))
+  let _ = run("ip", ["-n", browser_ns, "link", "add", "mdbrowse", "type", "veth", "peer", "name", "mdapple", "netns", publisher_ns])
+  setup(browser_ns, "mdbrowse", browser_ip)
+  setup(publisher_ns, "mdapple", publisher_ip)
+  let (resolved, baseline, trials) = @async.with_task_group(group => {
+    let log = @process.redirect_to_file(publisher_log)
+    let child = @process.spawn(group, "ip", ["netns", "exec", publisher_ns, responder, "-v", "1", "-f", fixture],
+      stdout=log, stderr=log, no_wait=true)
+    defer child.cancel()
+    @async.sleep(3500)
+    guard child.try_wait() is None else { fail(@fs.read_file(publisher_log).text()) }
+    let events = run("ip", ["netns", "exec", browser_ns, cli, "browse", "--interface", browser_ip,
+      "--service", service, "--duration-ms", "2800"])
+    let snapshots : Array[Json] = []
+    for line in events.split("\n") {
+      let entry = line.trim().to_owned()
+      if entry != "" && @json.parse(entry) is { "event": "resolved", "service": snapshot, .. } { snapshots.push(snapshot) }
+    }
+    for (label, port) in [("zc-known", 18423), ("zc-unknown", 18424)] {
+      guard snapshots.any(s => s is { "instance": String(instance), "port": actual, "addresses": Array(addresses), .. } &&
+        instance == label + "." + service && actual == Json(port) && addresses.contains(Json(publisher_ip))) else {
+        fail("Apple-published service was not completely resolved: " + events + "\n" + @fs.read_file(publisher_log).text())
+      }
+    }
+    let baseline = trace("--link-baseline")
+    guard baseline is { "zeroconf": { "known_ptr_ms": Number(_), "unknown_ptr_ms": Number(_), .. }, .. } else {
+      fail("Apple responder did not return both PTRs for ordinary QM: " + baseline.stringify())
+    }
+    let trials : Array[Json] = []
+    for trial in 1..=3 {
+      for (mode, flag, expected) in [
+        ("control", "--link-send", [0, 1, 2, 3]),
+        ("omitted", "--omit-continuation", [0, 1, 3]),
+        ("reordered", "--delay-continuation", [0, 1, 3, 2]),
+      ] {
+        let observed = trace(flag)
+        guard observed is { "send_order": order, "sent_ms": times, "zeroconf": { "unknown_ptr_ms": Number(_), .. } as answer, .. } &&
+          order == Json(expected) else {
+          fail("Apple responder did not return the missing PTR: " + observed.stringify())
+        }
+        trials.push(Json::object({"trial": Json(trial), "mode": Json(mode), "send_order": order, "sent_ms": times, "answer": answer}))
+      }
+    }
+    guard child.try_wait() is None else { fail(@fs.read_file(publisher_log).text()) }
+    (snapshots, baseline, trials)
+  })
+  let report = Json::object({
+    "passed": Json(true),
+    "scope": Json("Apple mDNSResponderPosix and MoonDiscover on isolated Linux veth"),
+    "apple_source_commit": Json(args[2]),
+    "moondiscover_source_commit": Json(run("git", ["rev-parse", "HEAD"]).trim().to_owned()),
+    "resolved": Json::array(resolved),
+    "baseline": baseline,
+    "trials": Json::array(trials),
+  })
+  @fs.mkdir(".tools", allow_exist=true)
+  @fs.write_file(".tools/bonjour-interop.json", report.stringify(indent=2) + "\n")
+  println(report.stringify())
+}
