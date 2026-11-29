@@ -29,7 +29,21 @@ jobs:
           device=$(route -n get default | awk '/interface:/ {print $2}')
           ip=$(ipconfig getifaddr "$device")
           mkdir -p .tools
-          _build/native/debug/build/tests/bonjour_system/bonjour_system.exe "$ip" /usr/bin/dns-sd | tee .tools/macos-bonjour.json
+          sudo tcpdump -i "$device" -U -s 0 -w .tools/macos-bonjour.pcap "ip and udp src port 5353 and udp dst port 5353 and src host $ip and dst host 224.0.0.251" 2>.tools/macos-bonjour-capture.log &
+          capture=$!
+          trap 'sudo kill "$capture" 2>/dev/null || true' EXIT
+          for attempt in {1..25}; do
+            if grep -q 'listening on' .tools/macos-bonjour-capture.log; then break; fi
+            sleep 0.2
+          done
+          grep 'listening on' .tools/macos-bonjour-capture.log
+          /usr/bin/dns-sd -R MoonDiscover-System-Bonjour _md-system._tcp local. 18425 fixture=moondiscover &
+          publisher=$!
+          trap 'kill "$publisher" 2>/dev/null || true; sudo kill "$capture" 2>/dev/null || true' EXIT
+          sleep 6
+          kill -0 "$publisher"
+          sudo tcpdump -n -x -r .tools/macos-bonjour.pcap > .tools/macos-bonjour-packets.txt
+          _build/native/debug/build/tests/bonjour_system/bonjour_system.exe .tools/macos-bonjour-packets.txt | tee .tools/macos-bonjour.json
       - uses: actions/upload-artifact@v4
         with:
           name: macos-bonjour

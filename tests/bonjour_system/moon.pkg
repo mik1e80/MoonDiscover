@@ -1,8 +1,7 @@
 import {
   "mik1e80/dnssd",
-  "moonbitlang/async",
-  "moonbitlang/async/process",
-  "moonbitlang/async/socket",
+  "mik1e80/dnssd/src/model",
+  "moonbitlang/async/fs",
   "moonbitlang/core/env",
 }
 
