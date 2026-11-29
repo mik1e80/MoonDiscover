@@ -1,0 +1,290 @@
+{
+  "runs": [
+    {
+      "ci_job": "https://github.com/mik1e80/MoonDiscover/actions/runs/46162690284/job/141033339161",
+      "source_commit": "c55eceb63b2ae51ef16536fb21e0e4eb8d962e91",
+      "scenario": "one Browser recovers after a controlled 1930-second query outage",
+      "kernel": "7.0.0-1020-azure",
+      "zeroconf_version": "0.148.0",
+      "baseline": {
+        "send_order": [
+          0
+        ],
+        "sent_ms": [
+          1
+        ],
+        "zeroconf": {
+          "known_ptr_ms": 54,
+          "unknown_ptr_ms": 54,
+          "first_ptr_ms": 54,
+          "known_ptr_omitted_with_unknown_observed": false,
+          "first_ptr_before_tail": null,
+          "first_ptr_in_400_to_500_ms": false
+        },
+        "queriers": [
+          {
+            "source_ipv4": "192.0.2.9",
+            "zeroconf": {
+              "known_ptr_ms": 54,
+              "unknown_ptr_ms": 54,
+              "first_ptr_ms": 54,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": null,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          }
+        ]
+      },
+      "arms": [
+        {
+          "trial": 1,
+          "browsers": {
+            "origin_ms": 56262,
+            "queriers": [
+              {
+                "source": "192.0.2.9",
+                "qm_ms": [
+                  "72",
+                  "1077",
+                  "3081",
+                  "7081",
+                  "15082",
+                  "31085",
+                  "63085",
+                  "127088",
+                  "255092",
+                  "511092",
+                  "1023096",
+                  "2047097"
+                ],
+                "resolved_ms": 2047153
+              }
+            ]
+          },
+          "first_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 1,
+                "correlation": 0
+              },
+              "seed": "4927198129546021133",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 0,
+            "packets": 0,
+            "drops": 1,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          },
+          "final_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "seed": "4927198129546021133",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 82,
+            "packets": 1,
+            "drops": 11,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          },
+          "observation_window_ms": 2200000,
+          "all_resolved_after_initial_block_and_retransmission": true,
+          "query_outage": {
+            "hold_after_first_query_ms": 1930000,
+            "queue_before_reopen": {
+              "kind": "netem",
+              "handle": "20:",
+              "parent": "1:3",
+              "options": {
+                "limit": 1000,
+                "loss-random": {
+                  "loss": 1,
+                  "correlation": 0
+                },
+                "seed": "4927198129546021133",
+                "ecn": false,
+                "gap": 0
+              },
+              "bytes": 0,
+              "packets": 0,
+              "drops": 11,
+              "overlimits": 0,
+              "requeues": 0,
+              "backlog": 0,
+              "qlen": 0
+            }
+          },
+          "peer": {
+            "origin_ms": 56248,
+            "query_packets": 1,
+            "queriers": [
+              {
+                "source": "192.0.2.9",
+                "qm_ms": [
+                  "2047111"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "ci_job": "https://github.com/mik1e80/MoonDiscover/actions/runs/46162259449/job/141031957785",
+      "source_commit": "1dac7e5c3ad839b22cb27a8d6655cf8a35ae93c3",
+      "scenario": "one Browser recovers after a controlled 1930-second query outage",
+      "kernel": "7.0.0-1020-azure",
+      "zeroconf_version": "0.148.0",
+      "baseline": {
+        "send_order": [
+          0
+        ],
+        "sent_ms": [
+          0
+        ],
+        "zeroconf": {
+          "known_ptr_ms": 41,
+          "unknown_ptr_ms": 41,
+          "first_ptr_ms": 41,
+          "known_ptr_omitted_with_unknown_observed": false,
+          "first_ptr_before_tail": null,
+          "first_ptr_in_400_to_500_ms": false
+        },
+        "queriers": [
+          {
+            "source_ipv4": "192.0.2.9",
+            "zeroconf": {
+              "known_ptr_ms": 41,
+              "unknown_ptr_ms": 41,
+              "first_ptr_ms": 41,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": null,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          }
+        ]
+      },
+      "arms": [
+        {
+          "trial": 1,
+          "browsers": {
+            "origin_ms": 61342,
+            "queriers": [
+              {
+                "source": "192.0.2.9",
+                "qm_ms": [
+                  "71",
+                  "1071",
+                  "3072",
+                  "7076",
+                  "15076",
+                  "31079",
+                  "63079",
+                  "127079",
+                  "255080",
+                  "511083",
+                  "1023084",
+                  "2047087"
+                ],
+                "resolved_ms": 2047173
+              }
+            ]
+          },
+          "first_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 1,
+                "correlation": 0
+              },
+              "seed": "5161100612798151765",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 0,
+            "packets": 0,
+            "drops": 1,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          },
+          "final_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "seed": "5161100612798151765",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 82,
+            "packets": 1,
+            "drops": 11,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          },
+          "observation_window_ms": 2200000,
+          "all_resolved_after_initial_block_and_retransmission": true,
+          "query_outage": {
+            "hold_after_first_query_ms": 1930000,
+            "queue_before_reopen": {
+              "kind": "netem",
+              "handle": "20:",
+              "parent": "1:3",
+              "options": {
+                "limit": 1000,
+                "loss-random": {
+                  "loss": 1,
+                  "correlation": 0
+                },
+                "seed": "5161100612798151765",
+                "ecn": false,
+                "gap": 0
+              },
+              "bytes": 0,
+              "packets": 0,
+              "drops": 11,
+              "overlimits": 0,
+              "requeues": 0,
+              "backlog": 0,
+              "qlen": 0
+            }
+          },
+          "peer": {
+            "origin_ms": 61327,
+            "query_packets": 1,
+            "queriers": [
+              {
+                "source": "192.0.2.9",
+                "qm_ms": [
+                  "2047102"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

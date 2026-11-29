@@ -330,7 +330,9 @@ A 三轮分别在 34ms、34ms、20ms 观察到 Avahi 回包，均早于末包。
 | 同实例 PTR-only 响应进入宽限 | 完整服务先发 goodbye，随后独立的 Avahi D-Bus 记录组发布同实例正向 PTR。原包仅有一条 PTR 答案，问题、授权和附加区段计数均为零。PTR 发出后经链路延迟 300 ms，在最后一份 goodbye 后 535 ms 到达。实例没有移除，至 1152 ms 仍可见。SRV 随原 goodbye 到期，快照端口为空，实例呈未完成。 |
 | 完整公告超过宽限后到达 | Avahi 先发完整的正向公告，8 ms 后发 goodbye。延迟队列保留该公告 1450 ms，goodbye 先到。目标在 goodbye 后 1007 ms 发出 `Removed(goodbye)`，原公告在 1442 ms 到达后，Browser 重新发出 `Seen` 和 `Resolved`，恢复完整解析。 |
 
-首轮让独立 PTR 记录组与完整服务同时生效，未抓到仅含 PTR 的原包。调整后，单条 PTR 在完整服务撤销后发出。仍待验证单条正向 PTR 先发、却在同实例 goodbye 后到达的组合，以及长期链路抖动、跨物理设备和 Bonjour。[首轮日志](https://github.com/mik1e80/MoonDiscover/actions/runs/46157446948)
+首轮让独立 PTR 记录组与完整服务同时生效，未抓到仅含 PTR 的原包。调整后，单条 PTR 在完整服务撤销后发出。[首轮日志](https://github.com/mik1e80/MoonDiscover/actions/runs/46157446948)
+
+2026-11-29（北京时间），在一条隔离 veth 上补完发送次序反转。先让 Browser 完整解析，然后由链路隔离首次撤销、过渡重发等中间报文，确保接收端继续保有原缓存。Avahi 生成单条 PTR 原包后重新发布与撤销同一实例，最终发出的 goodbye 比该 PTR 晚 2159 ms，但先抵达接收端。PTR 经 2500 ms 的队列延迟，在最后一份 goodbye 后 341 ms 到达。实例至 1158 ms 仍可见，已到期的 SRV 未被恢复。双端实测原始字节完全匹配。此前双接口试验中，接收端未捕获辅助接口的 PTR，改为单条 veth 后完成验证。[逐包证据](evidence/linux-avahi-ptr-reorder-20261129.json) · [通过的 Linux CI](https://github.com/mik1e80/MoonDiscover/actions/runs/46162614307)
 
 ## 查询方向随机丢包
 
@@ -454,7 +456,25 @@ A 三轮分别在 34ms、34ms、20ms 观察到 Avahi 回包，均早于末包。
 
 使用 MoonBit 1.0 RC 的后续 CI 中，另取八轮独立随机样本，均在 1920 秒内完成解析，耗时 148–127180 ms。固定种子补充轮在 1023087 ms 重发，1023178 ms 完成解析。十二 Browser 的双向 160 秒突发丢包三轮均为 12/12 完整解析，耗时 511137–511155 ms。[RC 专项日志](https://github.com/mik1e80/MoonDiscover/actions/runs/46022698012/job/140586095417)
 
-仍待验证十四个及以上查询器、十三个及以上查询器叠加链路故障、Avahi 的隔离链路 TC 续包故障、不同双向丢包率、其他突发持续时间和相关丢包模型、独立随机样本在 960 秒后的完整解析、超过 1920 秒的恢复、其他并发规模、单条正向 PTR 在发送端先于同实例 goodbye 而在接收端晚到的组合、两台物理设备，以及 Windows 与 Bonjour 的同类 TC 实验。长期实网与正式发布验收另行跟踪。
+### 十六查询器与非对称随机丢包
+
+2026-11-28（北京时间），16 个查询器在同一 Linux VM 的隔离 veth 上面对 python-zeroconf。无损、指定续包丢失和指定续包乱序各三轮。九轮的内核计数与接收顺序相符，每轮 16 个套接字均收到两条目标 PTR。[十六查询器逐轮证据](evidence/linux-tc-sixteen-isolated-20261128.json)
+
+2026-11-29（北京时间），Avahi 与 python-zeroconf 同时参与的同机实验再跑三轮。首个查询器先发 TC 首包及末包，另外 15 个查询器发普通 QM。三轮中，16 个套接字均在 519–520 ms 收到 zeroconf 发出的两条目标 PTR。Avahi 前两轮在 36–37 ms 提前回包，晚于该时点加入的 15 个套接字未记录到 Avahi 回包。第三轮 Avahi 在约 119 ms 回包，16 个套接字均收到两条。普通 QM 对照在 71–78 ms 收到两家回应。[十六查询器双响应器数据](evidence/linux-tc-sixteen-dual-20261129.json)
+
+单个生产 Browser 的非对称随机丢包观察每轮 7.8 秒。查询方向 25%、响应方向 75% 时 4/4 完整解析，117–2193 ms，其中两轮出现响应丢失及自动重试。交换损耗率后 2/4 完整解析，179 ms 和 1117 ms，另外两轮均有自动重试，到窗口结束仍未解析。比例为配置值，时延和成功数仅代表本次样本。[非对称试验逐轮数据](evidence/linux-tc-asymmetric-loss-20261128.json)
+
+### Avahi 隔离链路的 TC 续包故障
+
+2026-11-29（北京时间），Avahi 0.8 作为唯一发布者在隔离 veth 的另一端运行。普通 QM 对照在 107 ms 收到两条 PTR。随后对带目标已知 PTR 的 TC 续包分别设置无损、定向丢失、125 ms 延迟导致乱序，各三轮。九轮均收到共同缺少的 PTR，首个目标 PTR 在 37–107 ms 到达。无损三轮有两轮省略了已知 PTR，另一次和全部丢失、乱序轮均返回两条。发送和到达次序以及内核队列的通过、丢弃都逐轮核对。[Avahi 对照证据](evidence/linux-avahi-tc-faults-20261129.json)
+
+### 1920 秒随机丢包补测与 1930 秒受控中断
+
+2026-11-29（北京时间），三次 Linux CI 各运行八轮独立随机样本和一轮固定种子补充。两方向分别配置 50% 随机丢包，每轮观察窗口上限 1920 秒。24/24 独立样本完整解析，耗时 1108–511192 ms。三轮固定种子补充均在约 1023 秒重发及完成解析，完成耗时 1023129–1023204 ms。[三次 CI 逐轮数据](evidence/linux-tc-browser-1920s-random-repeat-20261129.json)
+
+另用相同的隔离链路和 python-zeroconf 验证单 Browser 的长时查询恢复。自首包起，查询方向 100% 丢弃至少 1930 秒，响应方向畅通。两轮均丢弃 11 次查询，随后 Browser 在 2047.097 秒、2047.087 秒自动发出下一份 QM，并在 2047.153 秒、2047.173 秒完成解析。独立对端每轮只收到开放后这一份查询。[两轮受控中断数据](evidence/linux-tc-browser-1930s-query-outage-20261129.json)
+
+独立随机样本中 960 秒后的完整解析、1920 秒后的双向随机故障恢复、其他并发规模和相关丢包模型、两台物理设备，以及 Windows 与 Bonjour 的同类 TC 链路故障实验仍待验证。长期实网及发布版资源观察见[验收记录](release-acceptance-0.3.0.md)。
 
 复现使用仓库固定 MoonBit 工具链、正在运行的 Avahi daemon、avahi-publish-service 和已安装 tests/interop/requirements.txt 的 Python。脚本会探测主 IPv4，命令中的附加地址需预先配置在同一测试接口上。以下地址为专用 CI 示例。报告位于 `.tools/tc-interop.json`。传入四至十二个附加地址分别运行五至十三查询器，传入三个运行四查询器和续包顺序实验，传入两个运行连续 TC 与三查询器实验，传入一个运行双查询器与首包复测。
 
@@ -479,6 +499,9 @@ moon run scripts/tc-interop.mbtx -- .venv/bin/python 192.0.2.242 192.0.2.243 192
 
 ```sh
 sudo --preserve-env=HOME,PATH "$(command -v moon)" run scripts/tc-link.mbtx -- .venv/bin/python "$(git rev-parse HEAD)" --twelve
+sudo --preserve-env=HOME,PATH "$(command -v moon)" run scripts/tc-link.mbtx -- .venv/bin/python "$(git rev-parse HEAD)" --sixteen
+sudo --preserve-env=HOME,PATH "$(command -v moon)" run scripts/tc-link.mbtx -- .venv/bin/python "$(git rev-parse HEAD)" --asymmetric-loss
+sudo --preserve-env=HOME,PATH "$(command -v moon)" run scripts/tc-link.mbtx -- .venv/bin/python "$(git rev-parse HEAD)" --late-query-recovery
 sudo --preserve-env=HOME,PATH "$(command -v moon)" run scripts/tc-link.mbtx -- .venv/bin/python "$(git rev-parse HEAD)" --response
 sudo --preserve-env=HOME,PATH "$(command -v moon)" run scripts/tc-link.mbtx -- .venv/bin/python "$(git rev-parse HEAD)" --retry
 sudo --preserve-env=HOME,PATH "$(command -v moon)" run scripts/tc-link.mbtx -- .venv/bin/python "$(git rev-parse HEAD)" --random-response

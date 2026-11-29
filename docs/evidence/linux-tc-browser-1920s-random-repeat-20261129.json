@@ -1,0 +1,2829 @@
+{
+  "independent_trials": "1–8 of each run",
+  "fixed_seed_trial": 9,
+  "runs": [
+    {
+      "ci_job": "https://github.com/mik1e80/MoonDiscover/actions/runs/46162690284/job/141033339170",
+      "source_commit": "c55eceb63b2ae51ef16536fb21e0e4eb8d962e91",
+      "scenario": "one Browser with isolated veth bidirectional random loss over 1920 seconds",
+      "kernel": "7.0.0-1020-azure",
+      "zeroconf_version": "0.148.0",
+      "baseline": {
+        "send_order": [
+          0
+        ],
+        "sent_ms": [
+          0
+        ],
+        "zeroconf": {
+          "known_ptr_ms": 39,
+          "unknown_ptr_ms": 39,
+          "first_ptr_ms": 39,
+          "known_ptr_omitted_with_unknown_observed": false,
+          "first_ptr_before_tail": null,
+          "first_ptr_in_400_to_500_ms": false
+        },
+        "queriers": [
+          {
+            "source_ipv4": "192.0.2.9",
+            "zeroconf": {
+              "known_ptr_ms": 39,
+              "unknown_ptr_ms": 39,
+              "first_ptr_ms": 39,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": null,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          }
+        ]
+      },
+      "arms": [
+        {
+          "trial": 1,
+          "browsers": {
+            "origin_ms": 301012,
+            "queriers": [
+              {
+                "source": "192.0.2.9",
+                "qm_ms": [
+                  "71",
+                  "1075",
+                  "3076",
+                  "7077",
+                  "15080"
+                ],
+                "resolved_ms": 15135
+              }
+            ]
+          },
+          "first_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "6483939138556171316",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 0,
+            "packets": 0,
+            "drops": 1,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          },
+          "final_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "6483939138556171316",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 164,
+            "packets": 2,
+            "drops": 3,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          },
+          "observation_window_ms": 1920000,
+          "all_resolved_after_initial_block_and_retransmission": true,
+          "peer": {
+            "origin_ms": 300997,
+            "query_packets": 2,
+            "queriers": [
+              {
+                "source": "192.0.2.9",
+                "qm_ms": [
+                  "3091",
+                  "15095"
+                ]
+              }
+            ]
+          },
+          "response_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "21619697030986858",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 255,
+            "packets": 1,
+            "drops": 1,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          }
+        },
+        {
+          "trial": 2,
+          "browsers": {
+            "origin_ms": 317297,
+            "queriers": [
+              {
+                "source": "192.0.2.9",
+                "qm_ms": [
+                  "73",
+                  "1077"
+                ],
+                "resolved_ms": 1179
+              }
+            ]
+          },
+          "first_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "10035274844936026161",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 0,
+            "packets": 0,
+            "drops": 1,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          },
+          "final_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "10035274844936026161",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 82,
+            "packets": 1,
+            "drops": 1,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          },
+          "observation_window_ms": 1920000,
+          "all_resolved_after_initial_block_and_retransmission": true,
+          "peer": {
+            "origin_ms": 317286,
+            "query_packets": 1,
+            "queriers": [
+              {
+                "source": "192.0.2.9",
+                "qm_ms": [
+                  "1088"
+                ]
+              }
+            ]
+          },
+          "response_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "6865830058258268393",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 255,
+            "packets": 1,
+            "drops": 0,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          }
+        },
+        {
+          "trial": 3,
+          "browsers": {
+            "origin_ms": 319626,
+            "queriers": [
+              {
+                "source": "192.0.2.9",
+                "qm_ms": [
+                  "71",
+                  "1071"
+                ],
+                "resolved_ms": 1137
+              }
+            ]
+          },
+          "first_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "1622207707333396401",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 0,
+            "packets": 0,
+            "drops": 1,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          },
+          "final_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "1622207707333396401",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 82,
+            "packets": 1,
+            "drops": 1,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          },
+          "observation_window_ms": 1920000,
+          "all_resolved_after_initial_block_and_retransmission": true,
+          "peer": {
+            "origin_ms": 319614,
+            "query_packets": 1,
+            "queriers": [
+              {
+                "source": "192.0.2.9",
+                "qm_ms": [
+                  "1083"
+                ]
+              }
+            ]
+          },
+          "response_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "734880140026834207",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 255,
+            "packets": 1,
+            "drops": 0,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          }
+        },
+        {
+          "trial": 4,
+          "browsers": {
+            "origin_ms": 321912,
+            "queriers": [
+              {
+                "source": "192.0.2.9",
+                "qm_ms": [
+                  "72",
+                  "1075"
+                ],
+                "resolved_ms": 1146
+              }
+            ]
+          },
+          "first_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "7859225540911906707",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 0,
+            "packets": 0,
+            "drops": 1,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          },
+          "final_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "7859225540911906707",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 82,
+            "packets": 1,
+            "drops": 1,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          },
+          "observation_window_ms": 1920000,
+          "all_resolved_after_initial_block_and_retransmission": true,
+          "peer": {
+            "origin_ms": 321901,
+            "query_packets": 1,
+            "queriers": [
+              {
+                "source": "192.0.2.9",
+                "qm_ms": [
+                  "1086"
+                ]
+              }
+            ]
+          },
+          "response_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "3478481691705397316",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 255,
+            "packets": 1,
+            "drops": 0,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          }
+        },
+        {
+          "trial": 5,
+          "browsers": {
+            "origin_ms": 324210,
+            "queriers": [
+              {
+                "source": "192.0.2.9",
+                "qm_ms": [
+                  "72",
+                  "1071",
+                  "3075",
+                  "7076",
+                  "15076"
+                ],
+                "resolved_ms": 15153
+              }
+            ]
+          },
+          "first_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "11612615751296703342",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 0,
+            "packets": 0,
+            "drops": 1,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          },
+          "final_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "11612615751296703342",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 164,
+            "packets": 2,
+            "drops": 3,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          },
+          "observation_window_ms": 1920000,
+          "all_resolved_after_initial_block_and_retransmission": true,
+          "peer": {
+            "origin_ms": 324199,
+            "query_packets": 2,
+            "queriers": [
+              {
+                "source": "192.0.2.9",
+                "qm_ms": [
+                  "7087",
+                  "15087"
+                ]
+              }
+            ]
+          },
+          "response_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "14633140541012878112",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 255,
+            "packets": 1,
+            "drops": 1,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          }
+        },
+        {
+          "trial": 6,
+          "browsers": {
+            "origin_ms": 340517,
+            "queriers": [
+              {
+                "source": "192.0.2.9",
+                "qm_ms": [
+                  "71",
+                  "1072"
+                ],
+                "resolved_ms": 1108
+              }
+            ]
+          },
+          "first_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "4261452761319434140",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 0,
+            "packets": 0,
+            "drops": 1,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          },
+          "final_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "4261452761319434140",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 82,
+            "packets": 1,
+            "drops": 1,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          },
+          "observation_window_ms": 1920000,
+          "all_resolved_after_initial_block_and_retransmission": true,
+          "peer": {
+            "origin_ms": 340505,
+            "query_packets": 1,
+            "queriers": [
+              {
+                "source": "192.0.2.9",
+                "qm_ms": [
+                  "1084"
+                ]
+              }
+            ]
+          },
+          "response_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "11257275931551485955",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 255,
+            "packets": 1,
+            "drops": 0,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          }
+        },
+        {
+          "trial": 7,
+          "browsers": {
+            "origin_ms": 342776,
+            "queriers": [
+              {
+                "source": "192.0.2.9",
+                "qm_ms": [
+                  "71",
+                  "1075"
+                ],
+                "resolved_ms": 2146
+              }
+            ]
+          },
+          "first_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "4666943785019809562",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 82,
+            "packets": 1,
+            "drops": 0,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          },
+          "final_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "4666943785019809562",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 164,
+            "packets": 2,
+            "drops": 0,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          },
+          "observation_window_ms": 1920000,
+          "all_resolved_after_initial_block_and_retransmission": false,
+          "peer": {
+            "origin_ms": 342764,
+            "query_packets": 2,
+            "queriers": [
+              {
+                "source": "192.0.2.9",
+                "qm_ms": [
+                  "83",
+                  "1087"
+                ]
+              }
+            ]
+          },
+          "response_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "6569926935257839053",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 255,
+            "packets": 1,
+            "drops": 1,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          }
+        },
+        {
+          "trial": 8,
+          "browsers": {
+            "origin_ms": 346073,
+            "queriers": [
+              {
+                "source": "192.0.2.9",
+                "qm_ms": [
+                  "72",
+                  "1071",
+                  "3073"
+                ],
+                "resolved_ms": 3124
+              }
+            ]
+          },
+          "first_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "2133979814777435384",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 82,
+            "packets": 1,
+            "drops": 0,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          },
+          "final_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "2133979814777435384",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 164,
+            "packets": 2,
+            "drops": 1,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          },
+          "observation_window_ms": 1920000,
+          "all_resolved_after_initial_block_and_retransmission": false,
+          "peer": {
+            "origin_ms": 346062,
+            "query_packets": 2,
+            "queriers": [
+              {
+                "source": "192.0.2.9",
+                "qm_ms": [
+                  "83",
+                  "3084"
+                ]
+              }
+            ]
+          },
+          "response_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "5981502856767264607",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 255,
+            "packets": 1,
+            "drops": 1,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          }
+        },
+        {
+          "trial": 9,
+          "browsers": {
+            "origin_ms": 350349,
+            "queriers": [
+              {
+                "source": "192.0.2.9",
+                "qm_ms": [
+                  "71",
+                  "1071",
+                  "3075",
+                  "7079",
+                  "15081",
+                  "31084",
+                  "63088",
+                  "127093",
+                  "255093",
+                  "511093",
+                  "1023094"
+                ],
+                "resolved_ms": 1023129
+              }
+            ]
+          },
+          "first_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "3514",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 0,
+            "packets": 0,
+            "drops": 1,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          },
+          "final_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "3514",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 164,
+            "packets": 2,
+            "drops": 9,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          },
+          "observation_window_ms": 1920000,
+          "all_resolved_after_initial_block_and_retransmission": true,
+          "peer": {
+            "origin_ms": 350337,
+            "query_packets": 2,
+            "queriers": [
+              {
+                "source": "192.0.2.9",
+                "qm_ms": [
+                  "15093",
+                  "1023106"
+                ]
+              }
+            ]
+          },
+          "response_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "393",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 255,
+            "packets": 1,
+            "drops": 1,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          },
+          "fixed_seeds": {
+            "query": "3514",
+            "response": "393"
+          }
+        }
+      ]
+    },
+    {
+      "ci_job": "https://github.com/mik1e80/MoonDiscover/actions/runs/46162259449/job/141031957748",
+      "source_commit": "1dac7e5c3ad839b22cb27a8d6655cf8a35ae93c3",
+      "scenario": "one Browser with isolated veth bidirectional random loss over 1920 seconds",
+      "kernel": "7.0.0-1020-azure",
+      "zeroconf_version": "0.148.0",
+      "baseline": {
+        "send_order": [
+          0
+        ],
+        "sent_ms": [
+          0
+        ],
+        "zeroconf": {
+          "known_ptr_ms": 94,
+          "unknown_ptr_ms": 94,
+          "first_ptr_ms": 94,
+          "known_ptr_omitted_with_unknown_observed": false,
+          "first_ptr_before_tail": null,
+          "first_ptr_in_400_to_500_ms": false
+        },
+        "queriers": [
+          {
+            "source_ipv4": "192.0.2.9",
+            "zeroconf": {
+              "known_ptr_ms": 94,
+              "unknown_ptr_ms": 94,
+              "first_ptr_ms": 94,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": null,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          }
+        ]
+      },
+      "arms": [
+        {
+          "trial": 1,
+          "browsers": {
+            "origin_ms": 54877,
+            "queriers": [
+              {
+                "source": "192.0.2.9",
+                "qm_ms": [
+                  "71",
+                  "1075",
+                  "3075"
+                ],
+                "resolved_ms": 3106
+              }
+            ]
+          },
+          "first_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "8984056274731767929",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 0,
+            "packets": 0,
+            "drops": 1,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          },
+          "final_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "8984056274731767929",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 164,
+            "packets": 2,
+            "drops": 1,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          },
+          "observation_window_ms": 1920000,
+          "all_resolved_after_initial_block_and_retransmission": true,
+          "peer": {
+            "origin_ms": 54863,
+            "query_packets": 2,
+            "queriers": [
+              {
+                "source": "192.0.2.9",
+                "qm_ms": [
+                  "1089",
+                  "3089"
+                ]
+              }
+            ]
+          },
+          "response_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "2237159257528664215",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 255,
+            "packets": 1,
+            "drops": 1,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          }
+        },
+        {
+          "trial": 2,
+          "browsers": {
+            "origin_ms": 59136,
+            "queriers": [
+              {
+                "source": "192.0.2.9",
+                "qm_ms": [
+                  "71",
+                  "1075",
+                  "3075",
+                  "7078",
+                  "15080",
+                  "31081",
+                  "63081",
+                  "127082"
+                ],
+                "resolved_ms": 127132
+              }
+            ]
+          },
+          "first_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "9369125639607114865",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 0,
+            "packets": 0,
+            "drops": 1,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          },
+          "final_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "9369125639607114865",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 410,
+            "packets": 5,
+            "drops": 3,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          },
+          "observation_window_ms": 1920000,
+          "all_resolved_after_initial_block_and_retransmission": true,
+          "peer": {
+            "origin_ms": 59124,
+            "query_packets": 5,
+            "queriers": [
+              {
+                "source": "192.0.2.9",
+                "qm_ms": [
+                  "1087",
+                  "15092",
+                  "31093",
+                  "63093",
+                  "127094"
+                ]
+              }
+            ]
+          },
+          "response_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "10842391985335651150",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 255,
+            "packets": 1,
+            "drops": 4,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          }
+        },
+        {
+          "trial": 3,
+          "browsers": {
+            "origin_ms": 187414,
+            "queriers": [
+              {
+                "source": "192.0.2.9",
+                "qm_ms": [
+                  "71",
+                  "1074",
+                  "3079",
+                  "7081",
+                  "15081"
+                ],
+                "resolved_ms": 15107
+              }
+            ]
+          },
+          "first_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "7767097498351741388",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 82,
+            "packets": 1,
+            "drops": 0,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          },
+          "final_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "7767097498351741388",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 328,
+            "packets": 4,
+            "drops": 1,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          },
+          "observation_window_ms": 1920000,
+          "all_resolved_after_initial_block_and_retransmission": false,
+          "peer": {
+            "origin_ms": 187403,
+            "query_packets": 4,
+            "queriers": [
+              {
+                "source": "192.0.2.9",
+                "qm_ms": [
+                  "82",
+                  "1085",
+                  "3090",
+                  "15092"
+                ]
+              }
+            ]
+          },
+          "response_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "6269899926883614502",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 255,
+            "packets": 1,
+            "drops": 3,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          }
+        },
+        {
+          "trial": 4,
+          "browsers": {
+            "origin_ms": 203668,
+            "queriers": [
+              {
+                "source": "192.0.2.9",
+                "qm_ms": [
+                  "71",
+                  "1074",
+                  "3076",
+                  "7078",
+                  "15078",
+                  "31082"
+                ],
+                "resolved_ms": 31123
+              }
+            ]
+          },
+          "first_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "5384253707811496448",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 82,
+            "packets": 1,
+            "drops": 0,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          },
+          "final_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "5384253707811496448",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 246,
+            "packets": 3,
+            "drops": 3,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          },
+          "observation_window_ms": 1920000,
+          "all_resolved_after_initial_block_and_retransmission": false,
+          "peer": {
+            "origin_ms": 203655,
+            "query_packets": 3,
+            "queriers": [
+              {
+                "source": "192.0.2.9",
+                "qm_ms": [
+                  "84",
+                  "1087",
+                  "31095"
+                ]
+              }
+            ]
+          },
+          "response_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "2228389552602148111",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 255,
+            "packets": 1,
+            "drops": 2,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          }
+        },
+        {
+          "trial": 5,
+          "browsers": {
+            "origin_ms": 235932,
+            "queriers": [
+              {
+                "source": "192.0.2.9",
+                "qm_ms": [
+                  "70",
+                  "1073",
+                  "3077",
+                  "7077",
+                  "15082",
+                  "31085",
+                  "63085",
+                  "127089",
+                  "255089",
+                  "511090"
+                ],
+                "resolved_ms": 511166
+              }
+            ]
+          },
+          "first_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "936426857904960050",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 0,
+            "packets": 0,
+            "drops": 1,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          },
+          "final_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "936426857904960050",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 246,
+            "packets": 3,
+            "drops": 7,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          },
+          "observation_window_ms": 1920000,
+          "all_resolved_after_initial_block_and_retransmission": true,
+          "peer": {
+            "origin_ms": 235920,
+            "query_packets": 3,
+            "queriers": [
+              {
+                "source": "192.0.2.9",
+                "qm_ms": [
+                  "15094",
+                  "31097",
+                  "511102"
+                ]
+              }
+            ]
+          },
+          "response_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "8461209365981640439",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 255,
+            "packets": 1,
+            "drops": 2,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          }
+        },
+        {
+          "trial": 6,
+          "browsers": {
+            "origin_ms": 748243,
+            "queriers": [
+              {
+                "source": "192.0.2.9",
+                "qm_ms": [
+                  "71",
+                  "1071"
+                ],
+                "resolved_ms": 1132
+              }
+            ]
+          },
+          "first_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "9262773942076439581",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 0,
+            "packets": 0,
+            "drops": 1,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          },
+          "final_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "9262773942076439581",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 82,
+            "packets": 1,
+            "drops": 1,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          },
+          "observation_window_ms": 1920000,
+          "all_resolved_after_initial_block_and_retransmission": true,
+          "peer": {
+            "origin_ms": 748231,
+            "query_packets": 1,
+            "queriers": [
+              {
+                "source": "192.0.2.9",
+                "qm_ms": [
+                  "1083"
+                ]
+              }
+            ]
+          },
+          "response_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "4520554887907250274",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 255,
+            "packets": 1,
+            "drops": 0,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          }
+        },
+        {
+          "trial": 7,
+          "browsers": {
+            "origin_ms": 750519,
+            "queriers": [
+              {
+                "source": "192.0.2.9",
+                "qm_ms": [
+                  "71",
+                  "1073",
+                  "3074",
+                  "7078"
+                ],
+                "resolved_ms": 7108
+              }
+            ]
+          },
+          "first_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "14420816129396992960",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 82,
+            "packets": 1,
+            "drops": 0,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          },
+          "final_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "14420816129396992960",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 164,
+            "packets": 2,
+            "drops": 2,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          },
+          "observation_window_ms": 1920000,
+          "all_resolved_after_initial_block_and_retransmission": false,
+          "peer": {
+            "origin_ms": 750509,
+            "query_packets": 2,
+            "queriers": [
+              {
+                "source": "192.0.2.9",
+                "qm_ms": [
+                  "81",
+                  "7088"
+                ]
+              }
+            ]
+          },
+          "response_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "2278522824363525948",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 255,
+            "packets": 1,
+            "drops": 1,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          }
+        },
+        {
+          "trial": 8,
+          "browsers": {
+            "origin_ms": 759073,
+            "queriers": [
+              {
+                "source": "192.0.2.9",
+                "qm_ms": [
+                  "71",
+                  "1073",
+                  "3073",
+                  "7076"
+                ],
+                "resolved_ms": 7162
+              }
+            ]
+          },
+          "first_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "13629810813647325198",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 0,
+            "packets": 0,
+            "drops": 1,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          },
+          "final_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "13629810813647325198",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 164,
+            "packets": 2,
+            "drops": 2,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          },
+          "observation_window_ms": 1920000,
+          "all_resolved_after_initial_block_and_retransmission": true,
+          "peer": {
+            "origin_ms": 759061,
+            "query_packets": 2,
+            "queriers": [
+              {
+                "source": "192.0.2.9",
+                "qm_ms": [
+                  "3085",
+                  "7088"
+                ]
+              }
+            ]
+          },
+          "response_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "18363613205876789759",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 255,
+            "packets": 1,
+            "drops": 1,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          }
+        },
+        {
+          "trial": 9,
+          "browsers": {
+            "origin_ms": 767382,
+            "queriers": [
+              {
+                "source": "192.0.2.9",
+                "qm_ms": [
+                  "71",
+                  "1075",
+                  "3079",
+                  "7083",
+                  "15085",
+                  "31087",
+                  "63087",
+                  "127087",
+                  "255088",
+                  "511090",
+                  "1023094"
+                ],
+                "resolved_ms": 1023165
+              }
+            ]
+          },
+          "first_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "3514",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 0,
+            "packets": 0,
+            "drops": 1,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          },
+          "final_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "3514",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 164,
+            "packets": 2,
+            "drops": 9,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          },
+          "observation_window_ms": 1920000,
+          "all_resolved_after_initial_block_and_retransmission": true,
+          "peer": {
+            "origin_ms": 767370,
+            "query_packets": 2,
+            "queriers": [
+              {
+                "source": "192.0.2.9",
+                "qm_ms": [
+                  "15097",
+                  "1023106"
+                ]
+              }
+            ]
+          },
+          "response_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "393",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 255,
+            "packets": 1,
+            "drops": 1,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          },
+          "fixed_seeds": {
+            "query": "3514",
+            "response": "393"
+          }
+        }
+      ]
+    },
+    {
+      "ci_job": "https://github.com/mik1e80/MoonDiscover/actions/runs/46161707571/job/141030248192",
+      "source_commit": "a26270f386aa1ef542b0719e4715e46b4764df87",
+      "scenario": "one Browser with isolated veth bidirectional random loss over 1920 seconds",
+      "kernel": "7.0.0-1020-azure",
+      "zeroconf_version": "0.148.0",
+      "baseline": {
+        "send_order": [
+          0
+        ],
+        "sent_ms": [
+          0
+        ],
+        "zeroconf": {
+          "known_ptr_ms": 109,
+          "unknown_ptr_ms": 109,
+          "first_ptr_ms": 109,
+          "known_ptr_omitted_with_unknown_observed": false,
+          "first_ptr_before_tail": null,
+          "first_ptr_in_400_to_500_ms": false
+        },
+        "queriers": [
+          {
+            "source_ipv4": "192.0.2.9",
+            "zeroconf": {
+              "known_ptr_ms": 109,
+              "unknown_ptr_ms": 109,
+              "first_ptr_ms": 109,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": null,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          }
+        ]
+      },
+      "arms": [
+        {
+          "trial": 1,
+          "browsers": {
+            "origin_ms": 53703,
+            "queriers": [
+              {
+                "source": "192.0.2.9",
+                "qm_ms": [
+                  "71",
+                  "1074"
+                ],
+                "resolved_ms": 1130
+              }
+            ]
+          },
+          "first_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "6217784496485311834",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 0,
+            "packets": 0,
+            "drops": 1,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          },
+          "final_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "6217784496485311834",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 82,
+            "packets": 1,
+            "drops": 1,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          },
+          "observation_window_ms": 1920000,
+          "all_resolved_after_initial_block_and_retransmission": true,
+          "peer": {
+            "origin_ms": 53691,
+            "query_packets": 1,
+            "queriers": [
+              {
+                "source": "192.0.2.9",
+                "qm_ms": [
+                  "1086"
+                ]
+              }
+            ]
+          },
+          "response_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "10541328407243552034",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 255,
+            "packets": 1,
+            "drops": 0,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          }
+        },
+        {
+          "trial": 2,
+          "browsers": {
+            "origin_ms": 55975,
+            "queriers": [
+              {
+                "source": "192.0.2.9",
+                "qm_ms": [
+                  "71",
+                  "1074"
+                ],
+                "resolved_ms": 1150
+              }
+            ]
+          },
+          "first_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "9889192836858831873",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 0,
+            "packets": 0,
+            "drops": 1,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          },
+          "final_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "9889192836858831873",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 82,
+            "packets": 1,
+            "drops": 1,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          },
+          "observation_window_ms": 1920000,
+          "all_resolved_after_initial_block_and_retransmission": true,
+          "peer": {
+            "origin_ms": 55964,
+            "query_packets": 1,
+            "queriers": [
+              {
+                "source": "192.0.2.9",
+                "qm_ms": [
+                  "1085"
+                ]
+              }
+            ]
+          },
+          "response_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "1697301964648539028",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 255,
+            "packets": 1,
+            "drops": 0,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          }
+        },
+        {
+          "trial": 3,
+          "browsers": {
+            "origin_ms": 58271,
+            "queriers": [
+              {
+                "source": "192.0.2.9",
+                "qm_ms": [
+                  "71",
+                  "1074",
+                  "3076",
+                  "7079"
+                ],
+                "resolved_ms": 7104
+              }
+            ]
+          },
+          "first_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "9002232901100988372",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 0,
+            "packets": 0,
+            "drops": 1,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          },
+          "final_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "9002232901100988372",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 164,
+            "packets": 2,
+            "drops": 2,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          },
+          "observation_window_ms": 1920000,
+          "all_resolved_after_initial_block_and_retransmission": true,
+          "peer": {
+            "origin_ms": 58257,
+            "query_packets": 2,
+            "queriers": [
+              {
+                "source": "192.0.2.9",
+                "qm_ms": [
+                  "1088",
+                  "7093"
+                ]
+              }
+            ]
+          },
+          "response_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "4432194036719382937",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 255,
+            "packets": 1,
+            "drops": 1,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          }
+        },
+        {
+          "trial": 4,
+          "browsers": {
+            "origin_ms": 66523,
+            "queriers": [
+              {
+                "source": "192.0.2.9",
+                "qm_ms": [
+                  "71",
+                  "1071",
+                  "3072",
+                  "7075",
+                  "15077"
+                ],
+                "resolved_ms": 15138
+              }
+            ]
+          },
+          "first_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "13006465943126087857",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 0,
+            "packets": 0,
+            "drops": 1,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          },
+          "final_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "13006465943126087857",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 164,
+            "packets": 2,
+            "drops": 3,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          },
+          "observation_window_ms": 1920000,
+          "all_resolved_after_initial_block_and_retransmission": true,
+          "peer": {
+            "origin_ms": 66509,
+            "query_packets": 2,
+            "queriers": [
+              {
+                "source": "192.0.2.9",
+                "qm_ms": [
+                  "7089",
+                  "15091"
+                ]
+              }
+            ]
+          },
+          "response_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "15258978274388774675",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 255,
+            "packets": 1,
+            "drops": 1,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          }
+        },
+        {
+          "trial": 5,
+          "browsers": {
+            "origin_ms": 82803,
+            "queriers": [
+              {
+                "source": "192.0.2.9",
+                "qm_ms": [
+                  "71",
+                  "1074"
+                ],
+                "resolved_ms": 1135
+              }
+            ]
+          },
+          "first_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "4531619712140233481",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 0,
+            "packets": 0,
+            "drops": 1,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          },
+          "final_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "4531619712140233481",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 82,
+            "packets": 1,
+            "drops": 1,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          },
+          "observation_window_ms": 1920000,
+          "all_resolved_after_initial_block_and_retransmission": true,
+          "peer": {
+            "origin_ms": 82791,
+            "query_packets": 1,
+            "queriers": [
+              {
+                "source": "192.0.2.9",
+                "qm_ms": [
+                  "1086"
+                ]
+              }
+            ]
+          },
+          "response_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "11464159284496932680",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 255,
+            "packets": 1,
+            "drops": 0,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          }
+        },
+        {
+          "trial": 6,
+          "browsers": {
+            "origin_ms": 85080,
+            "queriers": [
+              {
+                "source": "192.0.2.9",
+                "qm_ms": [
+                  "72",
+                  "1075",
+                  "3078",
+                  "7081",
+                  "15083",
+                  "31085",
+                  "63086",
+                  "127086",
+                  "255089",
+                  "511090"
+                ],
+                "resolved_ms": 511192
+              }
+            ]
+          },
+          "first_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "7705501152572983018",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 82,
+            "packets": 1,
+            "drops": 0,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          },
+          "final_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "7705501152572983018",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 328,
+            "packets": 4,
+            "drops": 6,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          },
+          "observation_window_ms": 1920000,
+          "all_resolved_after_initial_block_and_retransmission": false,
+          "peer": {
+            "origin_ms": 85069,
+            "query_packets": 4,
+            "queriers": [
+              {
+                "source": "192.0.2.9",
+                "qm_ms": [
+                  "83",
+                  "7092",
+                  "127097",
+                  "511101"
+                ]
+              }
+            ]
+          },
+          "response_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "1347803285210221316",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 255,
+            "packets": 1,
+            "drops": 3,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          }
+        },
+        {
+          "trial": 7,
+          "browsers": {
+            "origin_ms": 597412,
+            "queriers": [
+              {
+                "source": "192.0.2.9",
+                "qm_ms": [
+                  "71",
+                  "1074",
+                  "3074",
+                  "7075",
+                  "15078"
+                ],
+                "resolved_ms": 15139
+              }
+            ]
+          },
+          "first_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "13066614512292807326",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 0,
+            "packets": 0,
+            "drops": 1,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          },
+          "final_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "13066614512292807326",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 82,
+            "packets": 1,
+            "drops": 4,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          },
+          "observation_window_ms": 1920000,
+          "all_resolved_after_initial_block_and_retransmission": true,
+          "peer": {
+            "origin_ms": 597401,
+            "query_packets": 1,
+            "queriers": [
+              {
+                "source": "192.0.2.9",
+                "qm_ms": [
+                  "15089"
+                ]
+              }
+            ]
+          },
+          "response_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "17541931549364395840",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 255,
+            "packets": 1,
+            "drops": 0,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          }
+        },
+        {
+          "trial": 8,
+          "browsers": {
+            "origin_ms": 613696,
+            "queriers": [
+              {
+                "source": "192.0.2.9",
+                "qm_ms": [
+                  "71",
+                  "1076",
+                  "3076"
+                ],
+                "resolved_ms": 4121
+              }
+            ]
+          },
+          "first_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "935990665514367932",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 82,
+            "packets": 1,
+            "drops": 0,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          },
+          "final_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "935990665514367932",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 246,
+            "packets": 3,
+            "drops": 0,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          },
+          "observation_window_ms": 1920000,
+          "all_resolved_after_initial_block_and_retransmission": false,
+          "peer": {
+            "origin_ms": 613685,
+            "query_packets": 3,
+            "queriers": [
+              {
+                "source": "192.0.2.9",
+                "qm_ms": [
+                  "82",
+                  "1087",
+                  "3087"
+                ]
+              }
+            ]
+          },
+          "response_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "1264292347912327624",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 255,
+            "packets": 1,
+            "drops": 2,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          }
+        },
+        {
+          "trial": 9,
+          "browsers": {
+            "origin_ms": 618964,
+            "queriers": [
+              {
+                "source": "192.0.2.9",
+                "qm_ms": [
+                  "71",
+                  "1071",
+                  "3075",
+                  "7075",
+                  "15078",
+                  "31078",
+                  "63080",
+                  "127080",
+                  "255082",
+                  "511082",
+                  "1023082"
+                ],
+                "resolved_ms": 1023204
+              }
+            ]
+          },
+          "first_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "3514",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 0,
+            "packets": 0,
+            "drops": 1,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          },
+          "final_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "3514",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 164,
+            "packets": 2,
+            "drops": 9,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          },
+          "observation_window_ms": 1920000,
+          "all_resolved_after_initial_block_and_retransmission": true,
+          "peer": {
+            "origin_ms": 618951,
+            "query_packets": 2,
+            "queriers": [
+              {
+                "source": "192.0.2.9",
+                "qm_ms": [
+                  "15091",
+                  "1023095"
+                ]
+              }
+            ]
+          },
+          "response_netem": {
+            "kind": "netem",
+            "handle": "20:",
+            "parent": "1:3",
+            "options": {
+              "limit": 1000,
+              "loss-random": {
+                "loss": 0.5,
+                "correlation": 0
+              },
+              "seed": "393",
+              "ecn": false,
+              "gap": 0
+            },
+            "bytes": 255,
+            "packets": 1,
+            "drops": 1,
+            "overlimits": 0,
+            "requeues": 0,
+            "backlog": 0,
+            "qlen": 0
+          },
+          "fixed_seeds": {
+            "query": "3514",
+            "response": "393"
+          }
+        }
+      ]
+    }
+  ]
+}

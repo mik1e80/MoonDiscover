@@ -1,0 +1,17 @@
+{
+  "tested_at": "2026-11-28T23:49:16.5112219+08:00",
+  "source_commit": "a26270f386aa1ef542b0719e4715e46b4764df87",
+  "compiler": "v1.0.0-rc1+3c0520448",
+  "command": "protocol_live ingress <selected IPv4>",
+  "environment": "Windows same-host real IPv4 multicast with synthetic DNS-SD response",
+  "result": {
+    "passed": true,
+    "received_ip_ttl": 255,
+    "source_allowlist_accepted": true,
+    "source_denied_before_cache_and_capture": true,
+    "distinct_browser_scopes": true,
+    "capture_overflow_did_not_stop_browse": true,
+    "global_rate_receive_pauses": 1,
+    "source_rate_dropped": 16
+  }
+}

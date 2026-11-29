@@ -1,0 +1,2723 @@
+{
+  "ci_run": "https://github.com/mik1e80/MoonDiscover/actions/runs/46161707571/job/141030248259",
+  "source_commit": "a26270f386aa1ef542b0719e4715e46b4764df87",
+  "scenario": "sixteen queriers with isolated veth TC loss and reordering",
+  "kernel": "7.0.0-1020-azure",
+  "zeroconf_version": "0.148.0",
+  "baseline": {
+    "send_order": [
+      0
+    ],
+    "sent_ms": [
+      0
+    ],
+    "zeroconf": {
+      "known_ptr_ms": 71,
+      "unknown_ptr_ms": 71,
+      "first_ptr_ms": 71,
+      "known_ptr_omitted_with_unknown_observed": false,
+      "first_ptr_before_tail": null,
+      "first_ptr_in_400_to_500_ms": false
+    },
+    "queriers": [
+      {
+        "source_ipv4": "192.0.2.9",
+        "zeroconf": {
+          "known_ptr_ms": 71,
+          "unknown_ptr_ms": 71,
+          "first_ptr_ms": 71,
+          "known_ptr_omitted_with_unknown_observed": false,
+          "first_ptr_before_tail": null,
+          "first_ptr_in_400_to_500_ms": false
+        }
+      }
+    ]
+  },
+  "arms": [
+    {
+      "mode": "control",
+      "trial": 1,
+      "sender": {
+        "send_order": [
+          0,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          1,
+          2,
+          3
+        ],
+        "sent_ms": [
+          0,
+          8,
+          15,
+          20,
+          26,
+          32,
+          38,
+          44,
+          50,
+          56,
+          62,
+          68,
+          74,
+          80,
+          86,
+          92,
+          100,
+          125,
+          150
+        ],
+        "zeroconf": {
+          "known_ptr_ms": 510,
+          "unknown_ptr_ms": 510,
+          "first_ptr_ms": 510,
+          "known_ptr_omitted_with_unknown_observed": false,
+          "first_ptr_before_tail": false,
+          "first_ptr_in_400_to_500_ms": false
+        },
+        "queriers": [
+          {
+            "source_ipv4": "192.0.2.9",
+            "zeroconf": {
+              "known_ptr_ms": 510,
+              "unknown_ptr_ms": 510,
+              "first_ptr_ms": 510,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.11",
+            "zeroconf": {
+              "known_ptr_ms": 510,
+              "unknown_ptr_ms": 510,
+              "first_ptr_ms": 510,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.12",
+            "zeroconf": {
+              "known_ptr_ms": 510,
+              "unknown_ptr_ms": 510,
+              "first_ptr_ms": 510,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.13",
+            "zeroconf": {
+              "known_ptr_ms": 510,
+              "unknown_ptr_ms": 510,
+              "first_ptr_ms": 510,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.14",
+            "zeroconf": {
+              "known_ptr_ms": 510,
+              "unknown_ptr_ms": 510,
+              "first_ptr_ms": 510,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.15",
+            "zeroconf": {
+              "known_ptr_ms": 510,
+              "unknown_ptr_ms": 510,
+              "first_ptr_ms": 510,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.16",
+            "zeroconf": {
+              "known_ptr_ms": 510,
+              "unknown_ptr_ms": 510,
+              "first_ptr_ms": 510,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.17",
+            "zeroconf": {
+              "known_ptr_ms": 510,
+              "unknown_ptr_ms": 510,
+              "first_ptr_ms": 510,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.18",
+            "zeroconf": {
+              "known_ptr_ms": 510,
+              "unknown_ptr_ms": 510,
+              "first_ptr_ms": 510,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.19",
+            "zeroconf": {
+              "known_ptr_ms": 510,
+              "unknown_ptr_ms": 510,
+              "first_ptr_ms": 510,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.20",
+            "zeroconf": {
+              "known_ptr_ms": 510,
+              "unknown_ptr_ms": 510,
+              "first_ptr_ms": 510,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.21",
+            "zeroconf": {
+              "known_ptr_ms": 510,
+              "unknown_ptr_ms": 510,
+              "first_ptr_ms": 510,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.22",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.23",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.24",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.25",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          }
+        ]
+      },
+      "peer": {
+        "receive_order": [
+          0,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          1,
+          2,
+          3
+        ],
+        "received_ms": [
+          0,
+          8,
+          15,
+          20,
+          26,
+          32,
+          38,
+          44,
+          50,
+          56,
+          62,
+          68,
+          74,
+          80,
+          86,
+          92,
+          100,
+          125,
+          150
+        ]
+      },
+      "netem": {
+        "kind": "netem",
+        "handle": "20:",
+        "parent": "1:3",
+        "options": {
+          "limit": 1000,
+          "seed": "17575755491414118503",
+          "ecn": false,
+          "gap": 0
+        },
+        "bytes": 188,
+        "packets": 1,
+        "drops": 0,
+        "overlimits": 0,
+        "requeues": 0,
+        "backlog": 0,
+        "qlen": 0
+      }
+    },
+    {
+      "mode": "drop",
+      "trial": 1,
+      "sender": {
+        "send_order": [
+          0,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          1,
+          2,
+          3
+        ],
+        "sent_ms": [
+          0,
+          9,
+          14,
+          21,
+          26,
+          32,
+          38,
+          44,
+          50,
+          56,
+          62,
+          69,
+          74,
+          80,
+          86,
+          92,
+          100,
+          125,
+          150
+        ],
+        "zeroconf": {
+          "known_ptr_ms": 511,
+          "unknown_ptr_ms": 511,
+          "first_ptr_ms": 511,
+          "known_ptr_omitted_with_unknown_observed": false,
+          "first_ptr_before_tail": false,
+          "first_ptr_in_400_to_500_ms": false
+        },
+        "queriers": [
+          {
+            "source_ipv4": "192.0.2.9",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.11",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.12",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.13",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.14",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.15",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.16",
+            "zeroconf": {
+              "known_ptr_ms": 512,
+              "unknown_ptr_ms": 512,
+              "first_ptr_ms": 512,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.17",
+            "zeroconf": {
+              "known_ptr_ms": 512,
+              "unknown_ptr_ms": 512,
+              "first_ptr_ms": 512,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.18",
+            "zeroconf": {
+              "known_ptr_ms": 512,
+              "unknown_ptr_ms": 512,
+              "first_ptr_ms": 512,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.19",
+            "zeroconf": {
+              "known_ptr_ms": 512,
+              "unknown_ptr_ms": 512,
+              "first_ptr_ms": 512,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.20",
+            "zeroconf": {
+              "known_ptr_ms": 512,
+              "unknown_ptr_ms": 512,
+              "first_ptr_ms": 512,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.21",
+            "zeroconf": {
+              "known_ptr_ms": 512,
+              "unknown_ptr_ms": 512,
+              "first_ptr_ms": 512,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.22",
+            "zeroconf": {
+              "known_ptr_ms": 512,
+              "unknown_ptr_ms": 512,
+              "first_ptr_ms": 512,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.23",
+            "zeroconf": {
+              "known_ptr_ms": 512,
+              "unknown_ptr_ms": 512,
+              "first_ptr_ms": 512,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.24",
+            "zeroconf": {
+              "known_ptr_ms": 512,
+              "unknown_ptr_ms": 512,
+              "first_ptr_ms": 512,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.25",
+            "zeroconf": {
+              "known_ptr_ms": 512,
+              "unknown_ptr_ms": 512,
+              "first_ptr_ms": 512,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          }
+        ]
+      },
+      "peer": {
+        "receive_order": [
+          0,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          1,
+          3
+        ],
+        "received_ms": [
+          0,
+          9,
+          14,
+          21,
+          26,
+          32,
+          38,
+          44,
+          50,
+          56,
+          62,
+          69,
+          74,
+          80,
+          86,
+          92,
+          100,
+          150
+        ]
+      },
+      "netem": {
+        "kind": "netem",
+        "handle": "20:",
+        "parent": "1:3",
+        "options": {
+          "limit": 1000,
+          "loss-random": {
+            "loss": 1,
+            "correlation": 0
+          },
+          "seed": "15248142365206823117",
+          "ecn": false,
+          "gap": 0
+        },
+        "bytes": 0,
+        "packets": 0,
+        "drops": 1,
+        "overlimits": 0,
+        "requeues": 0,
+        "backlog": 0,
+        "qlen": 0
+      }
+    },
+    {
+      "mode": "reorder",
+      "trial": 1,
+      "sender": {
+        "send_order": [
+          0,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          1,
+          2,
+          3
+        ],
+        "sent_ms": [
+          0,
+          9,
+          14,
+          21,
+          26,
+          32,
+          38,
+          44,
+          50,
+          56,
+          62,
+          68,
+          74,
+          80,
+          86,
+          92,
+          100,
+          125,
+          150
+        ],
+        "zeroconf": {
+          "known_ptr_ms": 510,
+          "unknown_ptr_ms": 510,
+          "first_ptr_ms": 510,
+          "known_ptr_omitted_with_unknown_observed": false,
+          "first_ptr_before_tail": false,
+          "first_ptr_in_400_to_500_ms": false
+        },
+        "queriers": [
+          {
+            "source_ipv4": "192.0.2.9",
+            "zeroconf": {
+              "known_ptr_ms": 510,
+              "unknown_ptr_ms": 510,
+              "first_ptr_ms": 510,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.11",
+            "zeroconf": {
+              "known_ptr_ms": 510,
+              "unknown_ptr_ms": 510,
+              "first_ptr_ms": 510,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.12",
+            "zeroconf": {
+              "known_ptr_ms": 510,
+              "unknown_ptr_ms": 510,
+              "first_ptr_ms": 510,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.13",
+            "zeroconf": {
+              "known_ptr_ms": 510,
+              "unknown_ptr_ms": 510,
+              "first_ptr_ms": 510,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.14",
+            "zeroconf": {
+              "known_ptr_ms": 510,
+              "unknown_ptr_ms": 510,
+              "first_ptr_ms": 510,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.15",
+            "zeroconf": {
+              "known_ptr_ms": 510,
+              "unknown_ptr_ms": 510,
+              "first_ptr_ms": 510,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.16",
+            "zeroconf": {
+              "known_ptr_ms": 510,
+              "unknown_ptr_ms": 510,
+              "first_ptr_ms": 510,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.17",
+            "zeroconf": {
+              "known_ptr_ms": 510,
+              "unknown_ptr_ms": 510,
+              "first_ptr_ms": 510,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.18",
+            "zeroconf": {
+              "known_ptr_ms": 510,
+              "unknown_ptr_ms": 510,
+              "first_ptr_ms": 510,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.19",
+            "zeroconf": {
+              "known_ptr_ms": 510,
+              "unknown_ptr_ms": 510,
+              "first_ptr_ms": 510,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.20",
+            "zeroconf": {
+              "known_ptr_ms": 510,
+              "unknown_ptr_ms": 510,
+              "first_ptr_ms": 510,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.21",
+            "zeroconf": {
+              "known_ptr_ms": 510,
+              "unknown_ptr_ms": 510,
+              "first_ptr_ms": 510,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.22",
+            "zeroconf": {
+              "known_ptr_ms": 510,
+              "unknown_ptr_ms": 510,
+              "first_ptr_ms": 510,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.23",
+            "zeroconf": {
+              "known_ptr_ms": 510,
+              "unknown_ptr_ms": 510,
+              "first_ptr_ms": 510,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.24",
+            "zeroconf": {
+              "known_ptr_ms": 510,
+              "unknown_ptr_ms": 510,
+              "first_ptr_ms": 510,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.25",
+            "zeroconf": {
+              "known_ptr_ms": 510,
+              "unknown_ptr_ms": 510,
+              "first_ptr_ms": 510,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          }
+        ]
+      },
+      "peer": {
+        "receive_order": [
+          0,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          1,
+          3,
+          2
+        ],
+        "received_ms": [
+          0,
+          9,
+          14,
+          21,
+          26,
+          32,
+          38,
+          44,
+          50,
+          56,
+          62,
+          68,
+          74,
+          80,
+          86,
+          92,
+          100,
+          150,
+          250
+        ]
+      },
+      "netem": {
+        "kind": "netem",
+        "handle": "20:",
+        "parent": "1:3",
+        "options": {
+          "limit": 1000,
+          "delay": {
+            "delay": 0.125,
+            "jitter": 0,
+            "correlation": 0
+          },
+          "seed": "6503418427240073845",
+          "ecn": false,
+          "gap": 0
+        },
+        "bytes": 188,
+        "packets": 1,
+        "drops": 0,
+        "overlimits": 0,
+        "requeues": 0,
+        "backlog": 0,
+        "qlen": 0
+      }
+    },
+    {
+      "mode": "control",
+      "trial": 2,
+      "sender": {
+        "send_order": [
+          0,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          1,
+          2,
+          3
+        ],
+        "sent_ms": [
+          0,
+          8,
+          14,
+          20,
+          26,
+          33,
+          38,
+          44,
+          50,
+          56,
+          62,
+          68,
+          74,
+          80,
+          86,
+          92,
+          100,
+          125,
+          150
+        ],
+        "zeroconf": {
+          "known_ptr_ms": 510,
+          "unknown_ptr_ms": 510,
+          "first_ptr_ms": 510,
+          "known_ptr_omitted_with_unknown_observed": false,
+          "first_ptr_before_tail": false,
+          "first_ptr_in_400_to_500_ms": false
+        },
+        "queriers": [
+          {
+            "source_ipv4": "192.0.2.9",
+            "zeroconf": {
+              "known_ptr_ms": 510,
+              "unknown_ptr_ms": 510,
+              "first_ptr_ms": 510,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.11",
+            "zeroconf": {
+              "known_ptr_ms": 510,
+              "unknown_ptr_ms": 510,
+              "first_ptr_ms": 510,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.12",
+            "zeroconf": {
+              "known_ptr_ms": 510,
+              "unknown_ptr_ms": 510,
+              "first_ptr_ms": 510,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.13",
+            "zeroconf": {
+              "known_ptr_ms": 510,
+              "unknown_ptr_ms": 510,
+              "first_ptr_ms": 510,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.14",
+            "zeroconf": {
+              "known_ptr_ms": 510,
+              "unknown_ptr_ms": 510,
+              "first_ptr_ms": 510,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.15",
+            "zeroconf": {
+              "known_ptr_ms": 510,
+              "unknown_ptr_ms": 510,
+              "first_ptr_ms": 510,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.16",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.17",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.18",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.19",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.20",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.21",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.22",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.23",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.24",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.25",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          }
+        ]
+      },
+      "peer": {
+        "receive_order": [
+          0,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          1,
+          2,
+          3
+        ],
+        "received_ms": [
+          0,
+          10,
+          14,
+          20,
+          26,
+          33,
+          38,
+          44,
+          50,
+          56,
+          62,
+          68,
+          74,
+          80,
+          86,
+          92,
+          100,
+          125,
+          150
+        ]
+      },
+      "netem": {
+        "kind": "netem",
+        "handle": "20:",
+        "parent": "1:3",
+        "options": {
+          "limit": 1000,
+          "seed": "11584178993719648858",
+          "ecn": false,
+          "gap": 0
+        },
+        "bytes": 188,
+        "packets": 1,
+        "drops": 0,
+        "overlimits": 0,
+        "requeues": 0,
+        "backlog": 0,
+        "qlen": 0
+      }
+    },
+    {
+      "mode": "drop",
+      "trial": 2,
+      "sender": {
+        "send_order": [
+          0,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          1,
+          2,
+          3
+        ],
+        "sent_ms": [
+          0,
+          9,
+          14,
+          20,
+          26,
+          32,
+          39,
+          44,
+          51,
+          56,
+          62,
+          68,
+          74,
+          80,
+          86,
+          92,
+          100,
+          125,
+          150
+        ],
+        "zeroconf": {
+          "known_ptr_ms": 511,
+          "unknown_ptr_ms": 511,
+          "first_ptr_ms": 511,
+          "known_ptr_omitted_with_unknown_observed": false,
+          "first_ptr_before_tail": false,
+          "first_ptr_in_400_to_500_ms": false
+        },
+        "queriers": [
+          {
+            "source_ipv4": "192.0.2.9",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.11",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.12",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.13",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.14",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.15",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.16",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.17",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.18",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.19",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.20",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.21",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.22",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.23",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.24",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.25",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          }
+        ]
+      },
+      "peer": {
+        "receive_order": [
+          0,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          1,
+          3
+        ],
+        "received_ms": [
+          0,
+          9,
+          14,
+          20,
+          27,
+          32,
+          39,
+          44,
+          51,
+          56,
+          62,
+          68,
+          74,
+          80,
+          86,
+          92,
+          100,
+          150
+        ]
+      },
+      "netem": {
+        "kind": "netem",
+        "handle": "20:",
+        "parent": "1:3",
+        "options": {
+          "limit": 1000,
+          "loss-random": {
+            "loss": 1,
+            "correlation": 0
+          },
+          "seed": "13497963267264804984",
+          "ecn": false,
+          "gap": 0
+        },
+        "bytes": 0,
+        "packets": 0,
+        "drops": 1,
+        "overlimits": 0,
+        "requeues": 0,
+        "backlog": 0,
+        "qlen": 0
+      }
+    },
+    {
+      "mode": "reorder",
+      "trial": 2,
+      "sender": {
+        "send_order": [
+          0,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          1,
+          2,
+          3
+        ],
+        "sent_ms": [
+          0,
+          8,
+          14,
+          21,
+          26,
+          32,
+          38,
+          45,
+          50,
+          56,
+          62,
+          68,
+          74,
+          80,
+          86,
+          92,
+          100,
+          126,
+          151
+        ],
+        "zeroconf": {
+          "known_ptr_ms": 510,
+          "unknown_ptr_ms": 510,
+          "first_ptr_ms": 510,
+          "known_ptr_omitted_with_unknown_observed": false,
+          "first_ptr_before_tail": false,
+          "first_ptr_in_400_to_500_ms": false
+        },
+        "queriers": [
+          {
+            "source_ipv4": "192.0.2.9",
+            "zeroconf": {
+              "known_ptr_ms": 510,
+              "unknown_ptr_ms": 510,
+              "first_ptr_ms": 510,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.11",
+            "zeroconf": {
+              "known_ptr_ms": 510,
+              "unknown_ptr_ms": 510,
+              "first_ptr_ms": 510,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.12",
+            "zeroconf": {
+              "known_ptr_ms": 510,
+              "unknown_ptr_ms": 510,
+              "first_ptr_ms": 510,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.13",
+            "zeroconf": {
+              "known_ptr_ms": 510,
+              "unknown_ptr_ms": 510,
+              "first_ptr_ms": 510,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.14",
+            "zeroconf": {
+              "known_ptr_ms": 510,
+              "unknown_ptr_ms": 510,
+              "first_ptr_ms": 510,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.15",
+            "zeroconf": {
+              "known_ptr_ms": 510,
+              "unknown_ptr_ms": 510,
+              "first_ptr_ms": 510,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.16",
+            "zeroconf": {
+              "known_ptr_ms": 510,
+              "unknown_ptr_ms": 510,
+              "first_ptr_ms": 510,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.17",
+            "zeroconf": {
+              "known_ptr_ms": 510,
+              "unknown_ptr_ms": 510,
+              "first_ptr_ms": 510,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.18",
+            "zeroconf": {
+              "known_ptr_ms": 510,
+              "unknown_ptr_ms": 510,
+              "first_ptr_ms": 510,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.19",
+            "zeroconf": {
+              "known_ptr_ms": 510,
+              "unknown_ptr_ms": 510,
+              "first_ptr_ms": 510,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.20",
+            "zeroconf": {
+              "known_ptr_ms": 510,
+              "unknown_ptr_ms": 510,
+              "first_ptr_ms": 510,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.21",
+            "zeroconf": {
+              "known_ptr_ms": 510,
+              "unknown_ptr_ms": 510,
+              "first_ptr_ms": 510,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.22",
+            "zeroconf": {
+              "known_ptr_ms": 510,
+              "unknown_ptr_ms": 510,
+              "first_ptr_ms": 510,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.23",
+            "zeroconf": {
+              "known_ptr_ms": 510,
+              "unknown_ptr_ms": 510,
+              "first_ptr_ms": 510,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.24",
+            "zeroconf": {
+              "known_ptr_ms": 510,
+              "unknown_ptr_ms": 510,
+              "first_ptr_ms": 510,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.25",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          }
+        ]
+      },
+      "peer": {
+        "receive_order": [
+          0,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          1,
+          3,
+          2
+        ],
+        "received_ms": [
+          0,
+          8,
+          14,
+          21,
+          26,
+          32,
+          38,
+          45,
+          50,
+          56,
+          62,
+          68,
+          74,
+          80,
+          86,
+          92,
+          100,
+          151,
+          251
+        ]
+      },
+      "netem": {
+        "kind": "netem",
+        "handle": "20:",
+        "parent": "1:3",
+        "options": {
+          "limit": 1000,
+          "delay": {
+            "delay": 0.125,
+            "jitter": 0,
+            "correlation": 0
+          },
+          "seed": "7426348591668505866",
+          "ecn": false,
+          "gap": 0
+        },
+        "bytes": 188,
+        "packets": 1,
+        "drops": 0,
+        "overlimits": 0,
+        "requeues": 0,
+        "backlog": 0,
+        "qlen": 0
+      }
+    },
+    {
+      "mode": "control",
+      "trial": 3,
+      "sender": {
+        "send_order": [
+          0,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          1,
+          2,
+          3
+        ],
+        "sent_ms": [
+          0,
+          8,
+          14,
+          20,
+          26,
+          32,
+          38,
+          44,
+          50,
+          56,
+          62,
+          68,
+          74,
+          80,
+          86,
+          92,
+          100,
+          125,
+          150
+        ],
+        "zeroconf": {
+          "known_ptr_ms": 511,
+          "unknown_ptr_ms": 511,
+          "first_ptr_ms": 511,
+          "known_ptr_omitted_with_unknown_observed": false,
+          "first_ptr_before_tail": false,
+          "first_ptr_in_400_to_500_ms": false
+        },
+        "queriers": [
+          {
+            "source_ipv4": "192.0.2.9",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.11",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.12",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.13",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.14",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.15",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.16",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.17",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.18",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.19",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.20",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.21",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.22",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.23",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.24",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.25",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          }
+        ]
+      },
+      "peer": {
+        "receive_order": [
+          0,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          1,
+          2,
+          3
+        ],
+        "received_ms": [
+          0,
+          8,
+          14,
+          20,
+          26,
+          32,
+          38,
+          44,
+          50,
+          56,
+          62,
+          68,
+          74,
+          80,
+          86,
+          92,
+          100,
+          125,
+          150
+        ]
+      },
+      "netem": {
+        "kind": "netem",
+        "handle": "20:",
+        "parent": "1:3",
+        "options": {
+          "limit": 1000,
+          "seed": "14566530362014731800",
+          "ecn": false,
+          "gap": 0
+        },
+        "bytes": 188,
+        "packets": 1,
+        "drops": 0,
+        "overlimits": 0,
+        "requeues": 0,
+        "backlog": 0,
+        "qlen": 0
+      }
+    },
+    {
+      "mode": "drop",
+      "trial": 3,
+      "sender": {
+        "send_order": [
+          0,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          1,
+          2,
+          3
+        ],
+        "sent_ms": [
+          0,
+          8,
+          14,
+          21,
+          26,
+          32,
+          38,
+          44,
+          50,
+          56,
+          62,
+          68,
+          74,
+          80,
+          86,
+          92,
+          100,
+          125,
+          150
+        ],
+        "zeroconf": {
+          "known_ptr_ms": 510,
+          "unknown_ptr_ms": 510,
+          "first_ptr_ms": 510,
+          "known_ptr_omitted_with_unknown_observed": false,
+          "first_ptr_before_tail": false,
+          "first_ptr_in_400_to_500_ms": false
+        },
+        "queriers": [
+          {
+            "source_ipv4": "192.0.2.9",
+            "zeroconf": {
+              "known_ptr_ms": 510,
+              "unknown_ptr_ms": 510,
+              "first_ptr_ms": 510,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.11",
+            "zeroconf": {
+              "known_ptr_ms": 510,
+              "unknown_ptr_ms": 510,
+              "first_ptr_ms": 510,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.12",
+            "zeroconf": {
+              "known_ptr_ms": 510,
+              "unknown_ptr_ms": 510,
+              "first_ptr_ms": 510,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.13",
+            "zeroconf": {
+              "known_ptr_ms": 510,
+              "unknown_ptr_ms": 510,
+              "first_ptr_ms": 510,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.14",
+            "zeroconf": {
+              "known_ptr_ms": 510,
+              "unknown_ptr_ms": 510,
+              "first_ptr_ms": 510,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.15",
+            "zeroconf": {
+              "known_ptr_ms": 510,
+              "unknown_ptr_ms": 510,
+              "first_ptr_ms": 510,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.16",
+            "zeroconf": {
+              "known_ptr_ms": 510,
+              "unknown_ptr_ms": 510,
+              "first_ptr_ms": 510,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.17",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.18",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.19",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.20",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.21",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.22",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.23",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.24",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.25",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          }
+        ]
+      },
+      "peer": {
+        "receive_order": [
+          0,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          1,
+          3
+        ],
+        "received_ms": [
+          0,
+          8,
+          14,
+          21,
+          26,
+          32,
+          38,
+          44,
+          50,
+          56,
+          62,
+          68,
+          74,
+          80,
+          86,
+          92,
+          101,
+          150
+        ]
+      },
+      "netem": {
+        "kind": "netem",
+        "handle": "20:",
+        "parent": "1:3",
+        "options": {
+          "limit": 1000,
+          "loss-random": {
+            "loss": 1,
+            "correlation": 0
+          },
+          "seed": "2813994686114025539",
+          "ecn": false,
+          "gap": 0
+        },
+        "bytes": 0,
+        "packets": 0,
+        "drops": 1,
+        "overlimits": 0,
+        "requeues": 0,
+        "backlog": 0,
+        "qlen": 0
+      }
+    },
+    {
+      "mode": "reorder",
+      "trial": 3,
+      "sender": {
+        "send_order": [
+          0,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          1,
+          2,
+          3
+        ],
+        "sent_ms": [
+          0,
+          9,
+          14,
+          21,
+          26,
+          32,
+          38,
+          44,
+          50,
+          56,
+          62,
+          68,
+          74,
+          81,
+          86,
+          92,
+          100,
+          125,
+          150
+        ],
+        "zeroconf": {
+          "known_ptr_ms": 511,
+          "unknown_ptr_ms": 511,
+          "first_ptr_ms": 511,
+          "known_ptr_omitted_with_unknown_observed": false,
+          "first_ptr_before_tail": false,
+          "first_ptr_in_400_to_500_ms": false
+        },
+        "queriers": [
+          {
+            "source_ipv4": "192.0.2.9",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.11",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.12",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.13",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.14",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.15",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.16",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.17",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.18",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.19",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.20",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.21",
+            "zeroconf": {
+              "known_ptr_ms": 511,
+              "unknown_ptr_ms": 511,
+              "first_ptr_ms": 511,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.22",
+            "zeroconf": {
+              "known_ptr_ms": 512,
+              "unknown_ptr_ms": 512,
+              "first_ptr_ms": 512,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.23",
+            "zeroconf": {
+              "known_ptr_ms": 512,
+              "unknown_ptr_ms": 512,
+              "first_ptr_ms": 512,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.24",
+            "zeroconf": {
+              "known_ptr_ms": 512,
+              "unknown_ptr_ms": 512,
+              "first_ptr_ms": 512,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          },
+          {
+            "source_ipv4": "192.0.2.25",
+            "zeroconf": {
+              "known_ptr_ms": 512,
+              "unknown_ptr_ms": 512,
+              "first_ptr_ms": 512,
+              "known_ptr_omitted_with_unknown_observed": false,
+              "first_ptr_before_tail": false,
+              "first_ptr_in_400_to_500_ms": false
+            }
+          }
+        ]
+      },
+      "peer": {
+        "receive_order": [
+          0,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          1,
+          3,
+          2
+        ],
+        "received_ms": [
+          0,
+          9,
+          14,
+          21,
+          26,
+          32,
+          38,
+          44,
+          50,
+          56,
+          62,
+          68,
+          74,
+          81,
+          86,
+          92,
+          100,
+          150,
+          250
+        ]
+      },
+      "netem": {
+        "kind": "netem",
+        "handle": "20:",
+        "parent": "1:3",
+        "options": {
+          "limit": 1000,
+          "delay": {
+            "delay": 0.125,
+            "jitter": 0,
+            "correlation": 0
+          },
+          "seed": "46255389031750220",
+          "ecn": false,
+          "gap": 0
+        },
+        "bytes": 188,
+        "packets": 1,
+        "drops": 0,
+        "overlimits": 0,
+        "requeues": 0,
+        "backlog": 0,
+        "qlen": 0
+      }
+    }
+  ]
+}

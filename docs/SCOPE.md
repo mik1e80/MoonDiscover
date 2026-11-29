@@ -1,6 +1,6 @@
 # 已发布版本与 main 支持状态
 
-状态日期：2026-11-26。`0.1.0` 对应 `v0.1.0` / `2b922d6`，`0.2.0` 对应 `v0.2.0` / `aaf6ced`。`0.3.0` 交付受限 NSEC、来源与 TTL 策略、预算和查询恢复。旧版本和 0.3.0 的证据分别保留。[0.2.0 发布证据](release-0.2.0.md) · [0.3.0 验收](release-acceptance-0.3.0.md)。
+状态日期：2026-11-29。`0.1.0` 对应 `v0.1.0` / `2b922d6`，`0.2.0` 对应 `v0.2.0` / `aaf6ced`。`0.3.0` 交付受限 NSEC、来源与 TTL 策略、预算和查询恢复。旧版本和 0.3.0 的证据分别保留。[0.2.0 发布证据](release-0.2.0.md) · [0.3.0 验收](release-acceptance-0.3.0.md)。
 
 | 能力 | 已发布 0.1.0 | 已发布 0.2.0 |
 | --- | --- | --- |
@@ -36,7 +36,7 @@ Supported = 所列子项已实现且有对应验证；Partial = 有限行为或�
 | 子类型过滤与身份共享 | Supported | 核心与 Avahi 同 VM 专项 |
 | TXT 多记录策略 | Partial | 最新批次有不同 TXT 时保持未完成；不声称全面冲突解决 |
 | 来源 CIDR 策略、TTL 严格接纳 | Supported | main 新增；两平台策略用例+Linux 实际 TTL/缓存/录制验证 |
-| Windows/Linux 实际 TTL 元数据 | Supported（单播回环） | 生产接收函数实际收到 255/254/1；不替代 Windows mDNS 组播严格策略与第二设备验证 |
+| Windows/Linux 实际 TTL 元数据 | Supported（单播回环、受控同机组播） | 单播回环观察到 255/254/1。Windows 同机组播验证接纳 TTL 255 与来源过滤。组播非 255 及跨物理设备待验证。[Windows 组播数据](evidence/windows-strict-multicast-20261128.json) |
 | 接口失效后手动关闭/重建 | Supported | Linux 隔离网络命名空间验证；无自动迁移或同地址换网识别 |
 | 三目标变异、组合容量与 Replay 总量/进程预算 | Supported（所列测试范围） | Wire/Cache/Engine、有界最小化、有限覆盖率观察、独立进程限制；非覆盖引导 fuzz 或安全审计 |
 | 高频输入、压力查询轮换与版本化视图 | Supported（稳定集合） | 实时全局/来源/核心令牌桶；每秒轮换容量窗口；异步旧事件按 epoch/sequence 丢弃。任意持续变化无无条件公平延迟保证 |
