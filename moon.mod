@@ -26,5 +26,5 @@ preferred_target = "native"
 description = "MoonDiscover: DNS-SD browsing and resolution with a portable protocol core"
 
 import {
-  "moonbitlang/async@0.22.5",
+  "moonbitlang/async@0.22.6",
 }

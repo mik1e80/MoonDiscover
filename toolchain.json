@@ -3,6 +3,6 @@
   "moonc": "v1.0.0-rc1+3c0520448",
   "windows_archive_sha256": "6f2d0b32a2327decbcee14b39bd037c831ab055b6faf5bb9d1afe5db28fda0ab",
   "core_archive_sha256": "77e1b9c73a9aba7bfa7a5c06687ba7ab2335305c8328e168bdc25d9f6237a08c",
-  "async_version": "0.22.5",
-  "async_archive_sha256": "142776b3fac385b8ee97e62fb3213b02a80595ae1a4a80ede6419f452eab01c2"
+  "async_version": "0.22.6",
+  "async_archive_sha256": "73191de9ca436726d61e17b38fec6315cbea9857b3a8c81e9187d2988ddddbe0"
 }

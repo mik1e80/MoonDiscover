@@ -86,7 +86,7 @@ moon add mik1e80/dnssd@0.3.0
 | `mik1e80/dnssd` | 名称、TXT、报文、Engine、事件、Replay | 无系统网络依赖；可用于 JS 离线处理 |
 | `mik1e80/dnssd/src/native` | 真实 IPv4 组播 socket 和 Browser | Native 后端及系统 C 工具链 |
 
-模块使用 `moonbitlang/async@0.22.5`。消费工程若直接导入 async 包，应将它作为自己的依赖声明。精确公共 API 见 [根包接口](pkg.generated.mbti)、[Engine 接口](src/engine/pkg.generated.mbti)和 [Native 接口](src/native/pkg.generated.mbti)；main 的接口文件描述开发源码。
+已发布的 0.3.0 使用 `moonbitlang/async@0.22.5`，当前 `main` 使用 `0.22.6`。消费工程若直接导入 async 包，应将它作为自己的依赖声明。精确公共 API 见 [根包接口](pkg.generated.mbti)、[Engine 接口](src/engine/pkg.generated.mbti)和 [Native 接口](src/native/pkg.generated.mbti)；main 的接口文件描述开发源码。
 
 ### 获取开发源码
 
@@ -95,7 +95,7 @@ git clone https://github.com/mik1e80/MoonDiscover.git moondiscover
 cd moondiscover
 ```
 
-开发与 CI 固定使用 `moonc v1.0.0-rc1+3c0520448`，依赖 `async 0.22.5`。版本和 Windows 归档校验值见 [toolchain.json](toolchain.json)。
+开发与 CI 固定使用 `moonc v1.0.0-rc1+3c0520448`，依赖 `async 0.22.6`。版本和 Windows 归档校验值见 [toolchain.json](toolchain.json)。
 
 #### Windows / PowerShell
 
@@ -354,7 +354,7 @@ python -m http.server 8000 --bind 127.0.0.1 --directory .tools/browser-replay
 
 ### 许可证与使用责任
 
-源码采用完整 [Apache License 2.0](LICENSE)，允许按许可使用、修改和分发；再分发须保留许可及适用声明、标明修改，并遵守许可中的专利、商标及免责条款。本项目不另加禁止商业用途等冲突限制。运行依赖 `moonbitlang/async@0.22.5` 的安装 LICENSE 为 Apache-2.0；工具链/core 单独分发并保留自身声明。Avahi、python-zeroconf 仅为独立测试进程，不作为运行时链接或捆绑代码。协议参考不等于复制第三方实现；当前未提取 RFC Code Components，今后提取须附 RFC 要求的 Simplified BSD 文本。来源、依赖和再分发核对见 [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES) 与[许可说明](docs/license-compliance.md)。这些说明不承诺未经审查的未来依赖没有许可冲突。
+源码采用完整 [Apache License 2.0](LICENSE)，允许按许可使用、修改和分发；再分发须保留许可及适用声明、标明修改，并遵守许可中的专利、商标及免责条款。本项目不另加禁止商业用途等冲突限制。运行依赖 `moonbitlang/async@0.22.6` 的安装 LICENSE 为 Apache-2.0；工具链/core 单独分发并保留自身声明。Avahi、python-zeroconf 仅为独立测试进程，不作为运行时链接或捆绑代码。协议参考不等于复制第三方实现；当前未提取 RFC Code Components，今后提取须附 RFC 要求的 Simplified BSD 文本。来源、依赖和再分发核对见 [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES) 与[许可说明](docs/license-compliance.md)。这些说明不承诺未经审查的未来依赖没有许可冲突。
 
 ### 数据与资源上限
 

@@ -1,6 +1,6 @@
 # 轻量开发与复现
 
-开发与 CI 使用 `moonc v1.0.0-rc1+3c0520448` 和 `async 0.22.5`，版本与 Windows 归档散列见 `toolchain.json`。
+开发与 CI 使用 `moonc v1.0.0-rc1+3c0520448` 和 `async 0.22.6`，版本与 Windows 归档散列见 `toolchain.json`。
 
 ## 工具链与最小检查
 

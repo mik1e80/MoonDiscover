@@ -1,7 +1,7 @@
 MoonDiscover source is licensed under Apache-2.0; see LICENSE.
 
 Runtime/build dependency:
-- moonbitlang/async 0.22.5, International Digital Economy Academy,
+- moonbitlang/async 0.22.6, International Digital Economy Academy,
   Apache-2.0. https://github.com/moonbitlang/async
   Dependency source and license are installed by MoonBit, not vendored here.
 - MoonBit core/runtime and toolchain: distributed separately with their own

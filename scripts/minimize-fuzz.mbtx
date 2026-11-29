@@ -1,5 +1,5 @@
 ----
-import { "moonbitlang/async@0.22.5", "moonbitlang/async@0.22.5/fs", "moonbitlang/async@0.22.5/shell", "moonbitlang/core/env", "moonbitlang/core/json" }
+import { "moonbitlang/async@0.22.6", "moonbitlang/async@0.22.6/fs", "moonbitlang/async@0.22.6/shell", "moonbitlang/core/env", "moonbitlang/core/json" }
 ----
 async fn main {
   let args = @env.args()
